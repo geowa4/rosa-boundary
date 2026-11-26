@@ -40,17 +40,14 @@ go.work
 ehthumbs.db
 Thumbs.db
 
-# Bundled OpenAPI spec (generated artifact)
-api-spec.yaml
-
-# Smithy build output (the generated OpenAPI is copied to smithy/openapi/ and committed)
+# Smithy build output (the generated OpenAPI is copied to openapi/openapi.json and committed)
 /smithy/build/
 
 # Generated artifacts from integration tests
 integration/.kind-kubeconfig
 
-# Note: Generated code in internal/openapi/ IS committed for build simplicity
-# Run 'make generate' to update when API spec changes
+# Note: openapi/openapi.json and internal/openapi/ are generated and ARE committed
+# Run 'make generate-all' to update them when the Smithy model changes
 
 # npm dependencies
 node_modules/

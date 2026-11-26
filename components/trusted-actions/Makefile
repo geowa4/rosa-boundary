@@ -9,8 +9,8 @@ RTA_PATH=./cmd/rta
 TEST_CLIENT_PATH=./cmd/test-client
 BUILD_DIR=./bin
 GENERATED_DIR=./internal/openapi
-API_SPEC_PATH=./openapi/openapi.yaml
-BUNDLED_SPEC_PATH=./api-spec.yaml
+SMITHY_DIR=./smithy
+API_SPEC_PATH=./openapi/openapi.json
 MOCK_BACKPLANE_DIR=./tests/mock-backplane
 MOCK_BACKPLANE_ENGINE_VERSION=5
 # Same default as `make run`; override to run the mock alongside the real server
@@ -20,6 +20,7 @@ PROXY_BACKPLANE_PORT ?= 8088
 
 # Tools
 OAPI_CODEGEN=go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
+SMITHY ?= smithy
 GO_LINT=golangci-lint
 
 # Default target
@@ -45,38 +46,36 @@ deps-npm: ## Install npm dependencies for OpenAPI tooling
 	npm install
 
 # Code generation
+#
+#   smithy/model/*.smithy --smithy-build--> openapi/openapi.json --generate--> internal/openapi/api.go
+#
+# The Smithy model is the API source. Both generated files are committed, so
+# `generate` (and everything that depends on it) needs neither the Smithy CLI
+# nor a JVM; only `smithy-build` does.
 .PHONY: generate
-generate: bundle-spec generate-api ## Bundle OpenAPI spec and generate Go code
-
-.PHONY: bundle-spec
-bundle-spec: deps-npm ## Bundle multi-file OpenAPI spec into single file
-	@echo "Bundling OpenAPI spec from $(API_SPEC_PATH)"
-	npm run bundle-spec
-
-.PHONY: generate-api
-generate-api: $(BUNDLED_SPEC_PATH) ## Generate Go server code from OpenAPI spec
-	@echo "Generating Go server code from $(BUNDLED_SPEC_PATH)"
-	@mkdir -p $(GENERATED_DIR)
-	$(OAPI_CODEGEN) -config oapi-codegen.yaml $(BUNDLED_SPEC_PATH)
-
-.PHONY: validate-spec
-validate-spec: deps-npm ## Validate OpenAPI specification
-	npm run validate-spec
-
-# Smithy model (smithy/): an equivalent description of the API in ./openapi
-SMITHY ?= smithy
-SMITHY_DIR=./smithy
-SMITHY_OPENAPI=$(SMITHY_DIR)/openapi/TrustedActions.openapi.json
+generate: generate-api ## Generate Go code from the committed OpenAPI spec
 
 .PHONY: smithy-build
-smithy-build: ## Validate the Smithy model and regenerate its OpenAPI output (requires the Smithy CLI)
+smithy-build: ## Validate the Smithy model and regenerate the OpenAPI spec (requires the Smithy CLI)
 	cd $(SMITHY_DIR) && $(SMITHY) build
-	cp $(SMITHY_DIR)/build/smithy/source/openapi/TrustedActions.openapi.json $(SMITHY_OPENAPI)
+	cp $(SMITHY_DIR)/build/smithy/source/openapi/TrustedActions.openapi.json $(API_SPEC_PATH)
 
-.PHONY: smithy-check
-smithy-check: smithy-build ## Fail if the committed Smithy output is stale or differs from the OpenAPI contract
-	git diff --exit-code -- $(SMITHY_OPENAPI)
-	go test -count=1 $(SMITHY_DIR)/...
+.PHONY: generate-api
+generate-api: $(API_SPEC_PATH) ## Generate Go server code from the OpenAPI spec
+	@echo "Generating Go server code from $(API_SPEC_PATH)"
+	@mkdir -p $(GENERATED_DIR)
+	$(OAPI_CODEGEN) -config oapi-codegen.yaml $(API_SPEC_PATH)
+
+.PHONY: generate-all
+generate-all: smithy-build generate ## Regenerate the OpenAPI spec from Smithy, then the Go code
+
+.PHONY: generate-check
+generate-check: generate-all ## Fail if the committed OpenAPI spec or Go code is stale (requires the Smithy CLI)
+	git diff --exit-code -- $(API_SPEC_PATH) $(GENERATED_DIR)
+
+.PHONY: validate-spec
+validate-spec: deps-npm ## Lint the generated OpenAPI specification
+	npm run validate-spec
 
 # Build (dev tools not released via goreleaser)
 .PHONY: build-cli
@@ -263,7 +262,7 @@ fmt: ## Format Go code
 .PHONY: clean
 clean: ## Clean build artifacts and generated code
 	rm -rf $(BUILD_DIR)
-	rm -f $(BUNDLED_SPEC_PATH)
+	rm -rf $(SMITHY_DIR)/build
 	rm -f coverage.out coverage.html
 
 .PHONY: clean-all
@@ -272,10 +271,10 @@ clean-all: clean ## Clean everything including node_modules
 
 # Watch for changes and regenerate (requires entr)
 .PHONY: watch-spec
-watch-spec: ## Watch OpenAPI spec for changes and regenerate
+watch-spec: ## Watch the Smithy model for changes and regenerate
 	@which entr > /dev/null || (echo "entr not found. Install with: brew install entr (macOS) or apt-get install entr (Ubuntu)" && exit 1)
-	@echo "Watching OpenAPI spec for changes..."
-	find openapi -name "*.yaml" -o -name "*.yml" | entr -s 'make generate'
+	@echo "Watching Smithy model for changes..."
+	find $(SMITHY_DIR)/model $(SMITHY_DIR)/smithy-build.json | entr -s 'make generate-all'
 
 # Debug targets
 .PHONY: debug-vars
@@ -285,4 +284,4 @@ debug-vars: ## Show Makefile variables
 	@echo "BUILD_DIR: $(BUILD_DIR)"
 	@echo "GENERATED_DIR: $(GENERATED_DIR)"
 	@echo "API_SPEC_PATH: $(API_SPEC_PATH)"
-	@echo "BUNDLED_SPEC_PATH: $(BUNDLED_SPEC_PATH)"
+	@echo "SMITHY_DIR: $(SMITHY_DIR)"

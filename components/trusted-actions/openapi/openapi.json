@@ -16,7 +16,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/CatalogResponseContent"
+                                    "$ref": "#/components/schemas/TrustedActionCatalog"
                                 }
                             }
                         }
@@ -114,7 +114,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListAuditEntriesResponseContent"
+                                    "$ref": "#/components/schemas/AuditList"
                                 }
                             }
                         }
@@ -124,7 +124,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -254,7 +254,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListExecutionsResponseContent"
+                                    "$ref": "#/components/schemas/ExecutionList"
                                 }
                             }
                         }
@@ -288,7 +288,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/GetExecutionOutputResponseContent"
+                                    "$ref": "#/components/schemas/ExecutionOutput"
                                 }
                             }
                         }
@@ -298,7 +298,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -332,7 +332,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/GetExecutionResponseContent"
+                                    "$ref": "#/components/schemas/Execution"
                                 }
                             }
                         }
@@ -342,7 +342,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -375,7 +375,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DescribeResponseContent"
+                                    "$ref": "#/components/schemas/TrustedAction"
                                 }
                             }
                         }
@@ -385,7 +385,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -404,7 +404,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/CreateExecutionRequestContent"
+                                "$ref": "#/components/schemas/ExecutionRequest"
                             }
                         }
                     },
@@ -428,7 +428,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/CreateExecutionResponseContent"
+                                    "$ref": "#/components/schemas/Execution"
                                 }
                             }
                         }
@@ -438,7 +438,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/BadRequestErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -448,7 +448,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -458,7 +458,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RateLimitedErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -468,7 +468,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/InternalErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -478,7 +478,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DispatchErrorResponseContent"
+                                    "$ref": "#/components/schemas/Error"
                                 }
                             }
                         }
@@ -568,32 +568,49 @@
                     "username"
                 ]
             },
+            "AuditList": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/AuditListKind"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditEntry"
+                        },
+                        "description": "Audit log entries (sorted by timestamp descending)"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of matching audit entries"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Max results per page"
+                    },
+                    "has_more": {
+                        "type": "boolean",
+                        "description": "Whether more results are available"
+                    }
+                },
+                "required": [
+                    "has_more",
+                    "items",
+                    "kind",
+                    "limit",
+                    "page",
+                    "total"
+                ]
+            },
             "AuditListKind": {
                 "type": "string",
                 "enum": [
                     "AuditList"
-                ]
-            },
-            "BadRequestErrorResponseContent": {
-                "type": "object",
-                "description": "Invalid request",
-                "properties": {
-                    "kind": {
-                        "$ref": "#/components/schemas/ErrorKind"
-                    },
-                    "code": {
-                        "type": "string",
-                        "description": "Machine-readable error code"
-                    },
-                    "reason": {
-                        "type": "string",
-                        "description": "Human-readable error message"
-                    }
-                },
-                "required": [
-                    "code",
-                    "kind",
-                    "reason"
                 ]
             },
             "BooleanString": {
@@ -604,198 +621,9 @@
                     "false"
                 ]
             },
-            "CatalogResponseContent": {
+            "Error": {
                 "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/TrustedActionSummary"
-                        },
-                        "description": "Available Trusted Actions (sorted alphabetically by name)"
-                    },
-                    "total": {
-                        "type": "integer",
-                        "description": "Total number of available Trusted Actions"
-                    }
-                },
-                "required": [
-                    "items",
-                    "total"
-                ]
-            },
-            "CreateExecutionRequestContent": {
-                "type": "object",
-                "properties": {
-                    "target_cluster": {
-                        "type": "string",
-                        "description": "Target cluster identifier"
-                    },
-                    "jira": {
-                        "type": "string",
-                        "pattern": "^[A-Z]+-\\d+$",
-                        "description": "Jira ticket reference; must match PROJECT-NUMBER format\n(e.g. ROSAENG-1234)"
-                    },
-                    "params": {
-                        "$ref": "#/components/schemas/StringMap"
-                    },
-                    "force": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Bypass write cooldown and max-concurrent limits"
-                    },
-                    "dry_run": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Execute the TA's dry_run_action instead (preview)"
-                    }
-                },
-                "required": [
-                    "jira",
-                    "target_cluster"
-                ]
-            },
-            "CreateExecutionResponseContent": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "description": "Execution ID (UUID)",
-                        "format": "uuid"
-                    },
-                    "username": {
-                        "type": "string",
-                        "description": "OCM username of caller"
-                    },
-                    "action": {
-                        "type": "string",
-                        "description": "Trusted Action name"
-                    },
-                    "target_cluster": {
-                        "type": "string",
-                        "description": "Target cluster identifier"
-                    },
-                    "scope": {
-                        "$ref": "#/components/schemas/Scope"
-                    },
-                    "type": {
-                        "$ref": "#/components/schemas/ActionType"
-                    },
-                    "jira": {
-                        "type": "string",
-                        "description": "Associated Jira ticket"
-                    },
-                    "approval_state": {
-                        "$ref": "#/components/schemas/ApprovalState"
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/ExecutionStatus"
-                    },
-                    "revision": {
-                        "type": "string",
-                        "description": "Git SHA of TA definition"
-                    },
-                    "params": {
-                        "$ref": "#/components/schemas/StringMap"
-                    },
-                    "manifest_work_name": {
-                        "type": "string",
-                        "description": "Dispatch resource name"
-                    },
-                    "dry_run": {
-                        "type": "boolean",
-                        "description": "Whether this was a dry-run execution"
-                    },
-                    "force": {
-                        "type": "boolean",
-                        "description": "Whether safety checks were bypassed"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "description": "When the execution was requested",
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "description": "Last time the execution record changed",
-                        "format": "date-time"
-                    },
-                    "completed_at": {
-                        "type": "string",
-                        "description": "When the reconciler detected both Jobs done",
-                        "format": "date-time"
-                    },
-                    "runner_seconds": {
-                        "type": "integer",
-                        "description": "Runner Job wall-clock time in seconds"
-                    },
-                    "upload_seconds": {
-                        "type": "integer",
-                        "description": "Time from runner completion to uploader completion in seconds"
-                    },
-                    "duration_seconds": {
-                        "type": "integer",
-                        "description": "Total wall-clock time (completed_at - created_at) in seconds"
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/ExecutionLinks"
-                    }
-                },
-                "required": [
-                    "action",
-                    "created_at",
-                    "id",
-                    "status",
-                    "target_cluster",
-                    "updated_at"
-                ]
-            },
-            "DescribeResponseContent": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "description": "Trusted Action name"
-                    },
-                    "scope": {
-                        "$ref": "#/components/schemas/Scope"
-                    },
-                    "type": {
-                        "$ref": "#/components/schemas/ActionType"
-                    },
-                    "description": {
-                        "type": "string",
-                        "description": "Human-readable description of the action"
-                    },
-                    "authorization": {
-                        "$ref": "#/components/schemas/TrustedActionAuthorization"
-                    },
-                    "write_cooldown_seconds": {
-                        "type": "integer",
-                        "description": "Per-TA write cooldown override in seconds (0 uses global default)"
-                    },
-                    "dry_run_action": {
-                        "type": "string",
-                        "description": "Name of a read TA to execute when dry_run is set"
-                    },
-                    "params": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/TrustedActionParam"
-                        },
-                        "description": "Full parameter definitions"
-                    }
-                },
-                "required": [
-                    "description",
-                    "name",
-                    "scope",
-                    "type"
-                ]
-            },
-            "DispatchErrorResponseContent": {
-                "type": "object",
-                "description": "Dispatch failed",
+                "description": "The body of every error response",
                 "properties": {
                     "kind": {
                         "$ref": "#/components/schemas/ErrorKind"
@@ -930,244 +758,7 @@
                     "self"
                 ]
             },
-            "ExecutionOutputLinks": {
-                "type": "object",
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/HALLink"
-                    },
-                    "execution": {
-                        "$ref": "#/components/schemas/HALLink"
-                    }
-                },
-                "required": [
-                    "execution",
-                    "self"
-                ]
-            },
-            "ExecutionStatus": {
-                "type": "string",
-                "description": "Lifecycle state of a Trusted Action execution",
-                "enum": [
-                    "pending",
-                    "running",
-                    "succeeded",
-                    "failed",
-                    "timed_out"
-                ]
-            },
-            "GetExecutionOutputResponseContent": {
-                "type": "object",
-                "properties": {
-                    "message": {
-                        "type": "string",
-                        "description": "Execution message/logs"
-                    },
-                    "resources": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/KubeObject"
-                        },
-                        "description": "Kube objects list"
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/ExecutionOutputLinks"
-                    }
-                },
-                "required": [
-                    "message",
-                    "resources"
-                ]
-            },
-            "GetExecutionResponseContent": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "description": "Execution ID (UUID)",
-                        "format": "uuid"
-                    },
-                    "username": {
-                        "type": "string",
-                        "description": "OCM username of caller"
-                    },
-                    "action": {
-                        "type": "string",
-                        "description": "Trusted Action name"
-                    },
-                    "target_cluster": {
-                        "type": "string",
-                        "description": "Target cluster identifier"
-                    },
-                    "scope": {
-                        "$ref": "#/components/schemas/Scope"
-                    },
-                    "type": {
-                        "$ref": "#/components/schemas/ActionType"
-                    },
-                    "jira": {
-                        "type": "string",
-                        "description": "Associated Jira ticket"
-                    },
-                    "approval_state": {
-                        "$ref": "#/components/schemas/ApprovalState"
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/ExecutionStatus"
-                    },
-                    "revision": {
-                        "type": "string",
-                        "description": "Git SHA of TA definition"
-                    },
-                    "params": {
-                        "$ref": "#/components/schemas/StringMap"
-                    },
-                    "manifest_work_name": {
-                        "type": "string",
-                        "description": "Dispatch resource name"
-                    },
-                    "dry_run": {
-                        "type": "boolean",
-                        "description": "Whether this was a dry-run execution"
-                    },
-                    "force": {
-                        "type": "boolean",
-                        "description": "Whether safety checks were bypassed"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "description": "When the execution was requested",
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "description": "Last time the execution record changed",
-                        "format": "date-time"
-                    },
-                    "completed_at": {
-                        "type": "string",
-                        "description": "When the reconciler detected both Jobs done",
-                        "format": "date-time"
-                    },
-                    "runner_seconds": {
-                        "type": "integer",
-                        "description": "Runner Job wall-clock time in seconds"
-                    },
-                    "upload_seconds": {
-                        "type": "integer",
-                        "description": "Time from runner completion to uploader completion in seconds"
-                    },
-                    "duration_seconds": {
-                        "type": "integer",
-                        "description": "Total wall-clock time (completed_at - created_at) in seconds"
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/ExecutionLinks"
-                    }
-                },
-                "required": [
-                    "action",
-                    "created_at",
-                    "id",
-                    "status",
-                    "target_cluster",
-                    "updated_at"
-                ]
-            },
-            "HALLink": {
-                "type": "object",
-                "properties": {
-                    "href": {
-                        "type": "string",
-                        "description": "Link target (URI)",
-                        "format": "uri"
-                    },
-                    "templated": {
-                        "type": "boolean"
-                    },
-                    "method": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "href",
-                    "method"
-                ]
-            },
-            "HttpMethod": {
-                "type": "string",
-                "enum": [
-                    "GET",
-                    "POST"
-                ]
-            },
-            "InternalErrorResponseContent": {
-                "type": "object",
-                "description": "Internal server error",
-                "properties": {
-                    "kind": {
-                        "$ref": "#/components/schemas/ErrorKind"
-                    },
-                    "code": {
-                        "type": "string",
-                        "description": "Machine-readable error code"
-                    },
-                    "reason": {
-                        "type": "string",
-                        "description": "Human-readable error message"
-                    }
-                },
-                "required": [
-                    "code",
-                    "kind",
-                    "reason"
-                ]
-            },
-            "KubeObject": {
-                "type": "object",
-                "additionalProperties": {},
-                "description": "An arbitrary Kubernetes object"
-            },
-            "ListAuditEntriesResponseContent": {
-                "type": "object",
-                "properties": {
-                    "kind": {
-                        "$ref": "#/components/schemas/AuditListKind"
-                    },
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/AuditEntry"
-                        },
-                        "description": "Audit log entries (sorted by timestamp descending)"
-                    },
-                    "total": {
-                        "type": "integer",
-                        "description": "Total number of matching audit entries"
-                    },
-                    "page": {
-                        "type": "integer",
-                        "description": "Current page number"
-                    },
-                    "limit": {
-                        "type": "integer",
-                        "description": "Max results per page"
-                    },
-                    "has_more": {
-                        "type": "boolean",
-                        "description": "Whether more results are available"
-                    }
-                },
-                "required": [
-                    "has_more",
-                    "items",
-                    "kind",
-                    "limit",
-                    "page",
-                    "total"
-                ]
-            },
-            "ListExecutionsResponseContent": {
+            "ExecutionList": {
                 "type": "object",
                 "properties": {
                     "items": {
@@ -1201,49 +792,117 @@
                     "total"
                 ]
             },
-            "NotFoundErrorResponseContent": {
+            "ExecutionOutput": {
                 "type": "object",
-                "description": "The requested Trusted Action, execution, or output was not found, or audit\nlogging is not enabled",
                 "properties": {
-                    "kind": {
-                        "$ref": "#/components/schemas/ErrorKind"
-                    },
-                    "code": {
+                    "message": {
                         "type": "string",
-                        "description": "Machine-readable error code"
+                        "description": "Execution message/logs"
                     },
-                    "reason": {
-                        "type": "string",
-                        "description": "Human-readable error message"
+                    "resources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/KubeObject"
+                        },
+                        "description": "Kube objects list"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExecutionOutputLinks"
                     }
                 },
                 "required": [
-                    "code",
-                    "kind",
-                    "reason"
+                    "message",
+                    "resources"
                 ]
             },
-            "RateLimitedErrorResponseContent": {
+            "ExecutionOutputLinks": {
                 "type": "object",
-                "description": "Rate limited (write cooldown or max concurrent)",
                 "properties": {
-                    "kind": {
-                        "$ref": "#/components/schemas/ErrorKind"
+                    "self": {
+                        "$ref": "#/components/schemas/HALLink"
                     },
-                    "code": {
-                        "type": "string",
-                        "description": "Machine-readable error code"
-                    },
-                    "reason": {
-                        "type": "string",
-                        "description": "Human-readable error message"
+                    "execution": {
+                        "$ref": "#/components/schemas/HALLink"
                     }
                 },
                 "required": [
-                    "code",
-                    "kind",
-                    "reason"
+                    "execution",
+                    "self"
                 ]
+            },
+            "ExecutionRequest": {
+                "type": "object",
+                "properties": {
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster identifier"
+                    },
+                    "jira": {
+                        "type": "string",
+                        "pattern": "^[A-Z]+-\\d+$",
+                        "description": "Jira ticket reference; must match PROJECT-NUMBER format\n(e.g. ROSAENG-1234)"
+                    },
+                    "params": {
+                        "$ref": "#/components/schemas/StringMap"
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Bypass write cooldown and max-concurrent limits"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Execute the TA's dry_run_action instead (preview)"
+                    }
+                },
+                "required": [
+                    "jira",
+                    "target_cluster"
+                ]
+            },
+            "ExecutionStatus": {
+                "type": "string",
+                "description": "Lifecycle state of a Trusted Action execution",
+                "enum": [
+                    "pending",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "timed_out"
+                ]
+            },
+            "HALLink": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "description": "Link target (URI)",
+                        "format": "uri"
+                    },
+                    "templated": {
+                        "type": "boolean"
+                    },
+                    "method": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "href",
+                    "method"
+                ]
+            },
+            "HttpMethod": {
+                "type": "string",
+                "enum": [
+                    "GET",
+                    "POST"
+                ]
+            },
+            "KubeObject": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "An arbitrary Kubernetes object"
             },
             "Scope": {
                 "type": "string",
@@ -1259,6 +918,49 @@
                     "type": "string"
                 }
             },
+            "TrustedAction": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable description of the action"
+                    },
+                    "authorization": {
+                        "$ref": "#/components/schemas/TrustedActionAuthorization"
+                    },
+                    "write_cooldown_seconds": {
+                        "type": "integer",
+                        "description": "Per-TA write cooldown override in seconds (0 uses global default)"
+                    },
+                    "dry_run_action": {
+                        "type": "string",
+                        "description": "Name of a read TA to execute when dry_run is set"
+                    },
+                    "params": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrustedActionParam"
+                        },
+                        "description": "Full parameter definitions"
+                    }
+                },
+                "required": [
+                    "description",
+                    "name",
+                    "scope",
+                    "type"
+                ]
+            },
             "TrustedActionAuthorization": {
                 "type": "object",
                 "description": "Authorization policy for a Trusted Action. The approval field is \"none\"\n(no approval needed) or a structured object defining approval requirements.",
@@ -1268,6 +970,26 @@
                         "description": "Approval policy: \"none\" or structured approval requirements"
                     }
                 }
+            },
+            "TrustedActionCatalog": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrustedActionSummary"
+                        },
+                        "description": "Available Trusted Actions (sorted alphabetically by name)"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of available Trusted Actions"
+                    }
+                },
+                "required": [
+                    "items",
+                    "total"
+                ]
             },
             "TrustedActionParam": {
                 "type": "object",
@@ -1331,6 +1053,32 @@
     "security": [
         {
             "smithy.api.httpBearerAuth": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Catalog",
+            "description": "Discover and describe available Trusted Actions"
+        },
+        {
+            "name": "Executions",
+            "description": "Execute Trusted Actions and retrieve results"
+        },
+        {
+            "name": "Audit",
+            "description": "API call audit log"
+        }
+    ],
+    "servers": [
+        {
+            "url": "{gateway}/api/v0/trusted-actions",
+            "description": "Trusted Actions API Gateway",
+            "variables": {
+                "gateway": {
+                    "default": "https://api.example.com",
+                    "description": "API Gateway base URL"
+                }
+            }
         }
     ]
 }

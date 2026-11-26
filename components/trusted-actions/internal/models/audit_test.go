@@ -32,7 +32,7 @@ func TestAuditEntry_ToOpenAPI_AllFields(t *testing.T) {
 		want any
 	}{
 		{"Id", out.Id, a.ID},
-		{"Method", out.Method, openapi.AuditEntryMethod(a.Method)},
+		{"Method", out.Method, openapi.HttpMethod(a.Method)},
 		{"Path", out.Path, a.Path},
 		{"Username", out.Username, a.Username},
 		{"StatusCode", out.StatusCode, a.StatusCode},

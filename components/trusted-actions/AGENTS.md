@@ -15,8 +15,10 @@ automatically describe this API server.
   `cmd/rta/` is the separate CLI. `internal/handlers/` implements the generated
   OpenAPI server interface, with auth, authorization, action execution, storage,
   and audit code under their respective `internal/` packages.
-- `openapi/` is the API source. `internal/openapi/api.go` is generated; edit the
-  spec and run `make generate` rather than editing generated code by hand.
+- `smithy/` is the API source. `openapi/openapi.json` and
+  `internal/openapi/api.go` are generated from it and committed; edit the
+  Smithy model and run `make generate-all` (needs the Smithy CLI) rather than
+  editing generated files by hand.
 - `terraform/global/` and `terraform/regional/` are independent roots and
   states; they are not part of Boundary's `deploy/` Terraform states. The
   HCP definitions at the repository root now point the existing workspaces
@@ -35,8 +37,8 @@ remains `github.com/openshift-online/rosa-trusted-actions`.
 - Protect account/cluster authorization, action scoping, credentials, and audit
   boundaries. Do not commit secrets or write sensitive credentials to logs.
 - After Go changes, run focused package tests and `make test`; use `make
-  test-race` when concurrency is affected. After OpenAPI changes, run `make
-  generate` and check the generated diff. Choose additional checks from the
+  test-race` when concurrency is affected. After API (Smithy model) changes, run
+  `make generate-all` and check the generated diff. Choose additional checks from the
   [testing guide](TESTING.md) and actual Makefile recipes.
 - The imported `make build`, `build-rta`, and `build-server` targets invoke
   GoReleaser, but are not validated monorepo build paths. The imported

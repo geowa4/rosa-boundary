@@ -31,7 +31,8 @@ Use `rta <command> --help` for details on any command. All commands support `-o 
 ## Prerequisites
 
 - Go 1.21+
-- Node.js 16+ (for OpenAPI bundling)
+- Node.js 16+ (only to lint or preview the OpenAPI spec)
+- [Smithy CLI](https://smithy.io/2.0/guides/smithy-cli/cli_installation.html) and a JVM (only to change the API)
 - Make
 - Git
 
@@ -170,20 +171,21 @@ result:
 
 ### Code Generation
 
-The OpenAPI specification lives in the `openapi/` directory. The build process bundles the multi-file spec and generates Go server code:
+The API is defined by the [Smithy](https://smithy.io/) model in [`smithy/`](smithy/README.md). The OpenAPI specification (`openapi/openapi.json`) is generated from the model, and the Go server code (`internal/openapi/api.go`) is generated from the specification. Both generated files are committed; do not edit them by hand.
 
 ```bash
-# Regenerate API code from the local spec
+# After changing smithy/model: regenerate the OpenAPI spec, then the Go code (needs the Smithy CLI)
+make generate-all
+
+# Regenerate only the Go code from the committed OpenAPI spec (no Smithy CLI needed)
 make generate
 
-# Validate the OpenAPI spec
+# Lint the generated OpenAPI spec
 make validate-spec
 
 # Preview API docs in the browser
 npm run preview-docs
 ```
-
-A [Smithy](https://smithy.io/) model of the same API lives in [`smithy/`](smithy/README.md). A test run by `make test` fails if it and the OpenAPI specification drift apart; update both when the API changes.
 
 ### Building and Testing
 
@@ -276,7 +278,7 @@ If you want to see the current API as a html package you can use [redocly](https
 it into a static HTML page:
 
 ``` bash
-npx @redocly/cli build-docs api-spec.yaml -o api-spec.html
+npx @redocly/cli build-docs openapi/openapi.json -o api-spec.html
 ```
 
 You can now open `api-spec.html` to see the current API.

@@ -51,13 +51,9 @@ operation Catalog {
     input := {}
 
     output := {
-        /// Available Trusted Actions (sorted alphabetically by name)
         @required
-        items: TrustedActionSummaryList
-
-        /// Total number of available Trusted Actions
-        @required
-        total: Integer
+        @httpPayload
+        body: TrustedActionCatalog
     }
 }
 
@@ -76,18 +72,10 @@ operation Describe {
         action: String
     }
 
-    output := with [TrustedActionSummaryFields] {
-        /// Authorization policy for this TA.
-        authorization: TrustedActionAuthorization
-
-        /// Per-TA write cooldown override in seconds (0 uses global default)
-        write_cooldown_seconds: Integer
-
-        /// Name of a read TA to execute when dry_run is set
-        dry_run_action: String
-
-        /// Full parameter definitions
-        params: TrustedActionParamList
+    output := {
+        @required
+        @httpPayload
+        body: TrustedAction
     }
 
     errors: [
@@ -111,26 +99,16 @@ operation CreateExecution {
         @httpLabel
         action: String
 
-        /// Target cluster identifier
         @required
-        target_cluster: String
-
-        /// Jira ticket reference; must match PROJECT-NUMBER format
-        /// (e.g. ROSAENG-1234)
-        @required
-        jira: JiraTicket
-
-        /// Key-value pairs of TA parameters (all values are strings)
-        params: StringMap
-
-        /// Bypass write cooldown and max-concurrent limits
-        force: Boolean = false
-
-        /// Execute the TA's dry_run_action instead (preview)
-        dry_run: Boolean = false
+        @httpPayload
+        body: ExecutionRequest
     }
 
-    output := with [ExecutionFields] {}
+    output := {
+        @required
+        @httpPayload
+        body: Execution
+    }
 
     errors: [
         BadRequestError
@@ -156,7 +134,11 @@ operation GetExecution {
         id: String
     }
 
-    output := with [ExecutionFields] {}
+    output := {
+        @required
+        @httpPayload
+        body: Execution
+    }
 
     errors: [
         NotFoundError
@@ -179,16 +161,9 @@ operation GetExecutionOutput {
     }
 
     output := {
-        /// Execution message/logs
         @required
-        message: String
-
-        /// Kube objects list
-        @required
-        resources: KubeObjectList
-
-        @jsonName("_links")
-        links: ExecutionOutputLinks
+        @httpPayload
+        body: ExecutionOutput
     }
 
     errors: [
@@ -261,23 +236,8 @@ operation ListExecutions {
 
     output := {
         @required
-        items: ExecutionList
-
-        /// Total number of matching executions
-        @required
-        total: Integer
-
-        /// Current page number
-        @required
-        page: Integer
-
-        /// Max results per page
-        @required
-        limit: Integer
-
-        /// Whether more results are available
-        @required
-        has_more: Boolean
+        @httpPayload
+        body: ExecutionList
     }
 }
 
@@ -332,29 +292,9 @@ operation ListAuditEntries {
     }
 
     output := {
-        /// Always "AuditList"
         @required
-        kind: AuditListKind
-
-        /// Audit log entries (sorted by timestamp descending)
-        @required
-        items: AuditEntryList
-
-        /// Total number of matching audit entries
-        @required
-        total: Integer
-
-        /// Current page number
-        @required
-        page: Integer
-
-        /// Max results per page
-        @required
-        limit: Integer
-
-        /// Whether more results are available
-        @required
-        has_more: Boolean
+        @httpPayload
+        body: AuditList
     }
 
     errors: [
@@ -365,6 +305,30 @@ operation ListAuditEntries {
 // ---------------------------------------------------------------------------
 // Trusted Action shapes
 // ---------------------------------------------------------------------------
+structure TrustedActionCatalog {
+    /// Available Trusted Actions (sorted alphabetically by name)
+    @required
+    items: TrustedActionSummaryList
+
+    /// Total number of available Trusted Actions
+    @required
+    total: Integer
+}
+
+structure TrustedAction with [TrustedActionSummaryFields] {
+    /// Authorization policy for this TA.
+    authorization: TrustedActionAuthorization
+
+    /// Per-TA write cooldown override in seconds (0 uses global default)
+    write_cooldown_seconds: Integer
+
+    /// Name of a read TA to execute when dry_run is set
+    dry_run_action: String
+
+    /// Full parameter definitions
+    params: TrustedActionParamList
+}
+
 @mixin
 structure TrustedActionSummaryFields {
     /// Trusted Action name
@@ -429,8 +393,7 @@ enum ActionType {
 // ---------------------------------------------------------------------------
 // Execution shapes
 // ---------------------------------------------------------------------------
-@mixin
-structure ExecutionFields {
+structure Execution {
     /// Execution ID (UUID)
     @required
     id: String
@@ -497,10 +460,62 @@ structure ExecutionFields {
     links: ExecutionLinks
 }
 
-structure Execution with [ExecutionFields] {}
-
-list ExecutionList {
+list Executions {
     member: Execution
+}
+
+structure ExecutionList {
+    @required
+    items: Executions
+
+    /// Total number of matching executions
+    @required
+    total: Integer
+
+    /// Current page number
+    @required
+    page: Integer
+
+    /// Max results per page
+    @required
+    limit: Integer
+
+    /// Whether more results are available
+    @required
+    has_more: Boolean
+}
+
+structure ExecutionRequest {
+    /// Target cluster identifier
+    @required
+    target_cluster: String
+
+    /// Jira ticket reference; must match PROJECT-NUMBER format
+    /// (e.g. ROSAENG-1234)
+    @required
+    jira: JiraTicket
+
+    /// Key-value pairs of TA parameters (all values are strings)
+    params: StringMap
+
+    /// Bypass write cooldown and max-concurrent limits
+    force: Boolean = false
+
+    /// Execute the TA's dry_run_action instead (preview)
+    dry_run: Boolean = false
+}
+
+structure ExecutionOutput {
+    /// Execution message/logs
+    @required
+    message: String
+
+    /// Kube objects list
+    @required
+    resources: KubeObjectList
+
+    @jsonName("_links")
+    links: ExecutionOutputLinks
 }
 
 structure ExecutionLinks {
@@ -623,6 +638,32 @@ list AuditEntryList {
     member: AuditEntry
 }
 
+structure AuditList {
+    /// Always "AuditList"
+    @required
+    kind: AuditListKind
+
+    /// Audit log entries (sorted by timestamp descending)
+    @required
+    items: AuditEntryList
+
+    /// Total number of matching audit entries
+    @required
+    total: Integer
+
+    /// Current page number
+    @required
+    page: Integer
+
+    /// Max results per page
+    @required
+    limit: Integer
+
+    /// Whether more results are available
+    @required
+    has_more: Boolean
+}
+
 enum AuditListKind {
     AUDIT_LIST = "AuditList"
 }
@@ -635,8 +676,8 @@ enum HttpMethod {
 // ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
-@mixin
-structure ErrorFields {
+/// The body of every error response
+structure Error {
     /// Always "Error"
     @required
     kind: ErrorKind
@@ -657,25 +698,45 @@ enum ErrorKind {
 /// Invalid request
 @error("client")
 @httpError(400)
-structure BadRequestError with [ErrorFields] {}
+structure BadRequestError {
+    @required
+    @httpPayload
+    body: Error
+}
 
 /// The requested Trusted Action, execution, or output was not found, or audit
 /// logging is not enabled
 @error("client")
 @httpError(404)
-structure NotFoundError with [ErrorFields] {}
+structure NotFoundError {
+    @required
+    @httpPayload
+    body: Error
+}
 
 /// Rate limited (write cooldown or max concurrent)
 @error("client")
 @httpError(429)
-structure RateLimitedError with [ErrorFields] {}
+structure RateLimitedError {
+    @required
+    @httpPayload
+    body: Error
+}
 
 /// Internal server error
 @error("server")
 @httpError(500)
-structure InternalError with [ErrorFields] {}
+structure InternalError {
+    @required
+    @httpPayload
+    body: Error
+}
 
 /// Dispatch failed
 @error("server")
 @httpError(502)
-structure DispatchError with [ErrorFields] {}
+structure DispatchError {
+    @required
+    @httpPayload
+    body: Error
+}

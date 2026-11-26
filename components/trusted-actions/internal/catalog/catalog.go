@@ -254,9 +254,7 @@ func (a *ActionDefinition) ToOpenAPIDetail() openapi.TrustedAction {
 	}
 
 	if a.Approval != "" {
-		ta.Authorization = &struct {
-			Approval *string `json:"approval,omitempty"`
-		}{Approval: &a.Approval}
+		ta.Authorization = &openapi.TrustedActionAuthorization{Approval: &a.Approval}
 	}
 
 	return ta

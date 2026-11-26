@@ -6,8 +6,7 @@
     "@redocly/openapi-cli": "^0.12.16"
   },
   "scripts": {
-    "bundle-spec": "openapi bundle openapi/openapi.yaml -o api-spec.yaml",
-    "validate-spec": "openapi validate openapi/openapi.yaml",
-    "preview-docs": "openapi preview-docs openapi/openapi.yaml"
+    "validate-spec": "openapi validate openapi/openapi.json",
+    "preview-docs": "openapi preview-docs openapi/openapi.json"
   }
 }

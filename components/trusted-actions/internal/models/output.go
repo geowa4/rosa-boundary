@@ -29,8 +29,12 @@ func OutputFromActionResult(result *actions.ActionResult) (*ExecutionOutput, err
 }
 
 func (o *ExecutionOutput) ToOpenAPI() openapi.ExecutionOutput {
+	resources := make([]openapi.KubeObject, 0, len(o.Resources))
+	for _, resource := range o.Resources {
+		resources = append(resources, resource)
+	}
 	return openapi.ExecutionOutput{
 		Message:   o.Message,
-		Resources: o.Resources,
+		Resources: resources,
 	}
 }

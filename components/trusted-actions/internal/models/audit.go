@@ -27,7 +27,7 @@ func (a *AuditEntry) ToOpenAPI() openapi.AuditEntry {
 	return openapi.AuditEntry{
 		Id:            openapi_types.UUID(a.ID),
 		Timestamp:     a.Timestamp,
-		Method:        openapi.AuditEntryMethod(a.Method),
+		Method:        openapi.HttpMethod(a.Method),
 		Path:          a.Path,
 		Username:      a.Username,
 		StatusCode:    a.StatusCode,

@@ -389,7 +389,7 @@ func TestExecutionGet_MissingArg(t *testing.T) {
 func TestExecutionOutput_Text(t *testing.T) {
 	output := openapi.ExecutionOutput{
 		Message:   "listed 3 pods",
-		Resources: []map[string]interface{}{{"kind": "Pod", "name": "p1"}},
+		Resources: []openapi.KubeObject{{"kind": "Pod", "name": "p1"}},
 	}
 	srv := serveJSON(t, basePath+"/runs/abc/output", output)
 	defer srv.Close()

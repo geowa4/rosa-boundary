@@ -54,8 +54,8 @@ rosa-trusted-actions-server/
 │   ├── store               # SQLite + Postgres, migrations
 │   ├── middleware          # (audit, logging, recovery)
 │   └── config              # env + optional YAML config file
-├── openapi/                # OpenAPI 3.0 specification source files
-└── api-spec.yaml           # Bundled OpenAPI spec (generated)
+├── smithy/                 # Smithy model: the API source
+└── openapi/                # OpenAPI 3.0 specification (generated from smithy/)
 ```
 
 ## Request Flow
@@ -76,17 +76,17 @@ Actions can be added by:
 
 ## API Design
 
-### OpenAPI-First Development
+### Model-First Development
 
-The API is defined using OpenAPI 3.0 specifications in the `openapi/` directory. The build process:
+The API is defined by the [Smithy](https://smithy.io/) model in the `smithy/` directory. The build process:
 
-1. Bundles multi-file OpenAPI specs into `api-spec.yaml`
-2. Generates Go server interfaces and types using `oapi-codegen`
+1. Converts the Smithy model to an OpenAPI 3.0 specification, `openapi/openapi.json`
+2. Generates Go server interfaces and types from that specification using `oapi-codegen`
 3. Custom handlers implement the generated `ServerInterface`
 
 ### Generated vs Custom Code
 
-- **Generated**: `internal/openapi/api.go` - interfaces, types, routing (do not edit)
+- **Generated**: `openapi/openapi.json` and `internal/openapi/api.go` - specification, interfaces, types, routing (do not edit)
 - **Custom**: `internal/handlers/api.go` - business logic implementing generated interfaces
 
 ## HTTP Server Architecture
@@ -185,16 +185,18 @@ backplane:
 
 ### Make Targets
 
-- `make generate`: Bundle OpenAPI spec → generate Go code
+- `make smithy-build`: Smithy model → OpenAPI spec (needs the Smithy CLI)
+- `make generate`: OpenAPI spec → Go code
+- `make generate-all`: both of the above
 - `make build`: Generate code → compile binary
 - `make test`: Run Go tests
-- `make validate-spec`: Validate OpenAPI specification
+- `make validate-spec`: Lint the generated OpenAPI specification
 - `make dev`: Live reload development server
 
 ### Code Generation Pipeline
 
 ```
-openapi/*.yaml → bundle-spec → api-spec.yaml → generate-api → internal/openapi/api.go
+smithy/model/*.smithy → smithy-build → openapi/openapi.json → generate-api → internal/openapi/api.go
 ```
 
 ## Error Handling

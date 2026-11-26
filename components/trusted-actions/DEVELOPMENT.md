@@ -65,15 +65,17 @@ go run ./cmd/server --listen-addr=":3000" --log-level="debug" --log-json
 
 ### Code Generation
 
-The API server code is generated from OpenAPI specifications:
+The API is defined by the Smithy model in `smithy/model/`. The OpenAPI spec and the API server code are generated from it:
 
 ```bash
-# After modifying files in openapi/
-make generate           # Bundle spec + generate Go code
-make validate-spec      # Validate spec without generating
+# After modifying files in smithy/
+make generate-all       # Smithy -> openapi/openapi.json -> Go code (needs the Smithy CLI)
+make generate           # Go code only, from the committed openapi/openapi.json
+make validate-spec      # Lint the generated spec
+make generate-check     # Fail if either committed generated file is stale
 ```
 
-The generated file `internal/openapi/api.go` is committed to the repository. After running `make generate`, commit the updated generated code along with your spec changes.
+The generated files `openapi/openapi.json` and `internal/openapi/api.go` are committed to the repository. After running `make generate-all`, commit both along with your model changes. See [smithy/README.md](smithy/README.md).
 
 ### Linting
 
@@ -148,8 +150,8 @@ Recommended extensions:
 
 ### `make generate` fails
 
-- Ensure Node.js dependencies are installed: `make deps-npm`
-- Ensure the bundled spec is valid: `make validate-spec`
+- Ensure `openapi/openapi.json` exists and is current: `make smithy-build` (needs the [Smithy CLI](https://smithy.io/2.0/guides/smithy-cli/cli_installation.html))
+- Ensure the generated spec is valid: `make validate-spec`
 
 ### Lint errors on generated code
 

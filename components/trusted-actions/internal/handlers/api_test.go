@@ -334,7 +334,11 @@ func TestAPIHandler_GetExecutionOutput_Found(t *testing.T) {
 	err = json.Unmarshal(getOutputW.Body.Bytes(), &got)
 	g.Expect(err).ToNot(HaveOccurred())
 	g.Expect(got.Message).To(Equal(message))
-	g.Expect(got.Resources).To(Equal(resources))
+	want := make([]openapi.KubeObject, 0, len(resources))
+	for _, resource := range resources {
+		want = append(want, resource)
+	}
+	g.Expect(got.Resources).To(Equal(want))
 }
 
 func TestAPIHandler_ListExecutions_Empty(t *testing.T) {

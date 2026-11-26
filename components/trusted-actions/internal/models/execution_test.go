@@ -162,7 +162,7 @@ func TestExecutionFromRequest_Defaults(t *testing.T) {
 }
 
 func TestExecutionFromRequest_WithParams(t *testing.T) {
-	params := map[string]string{"k": "v"}
+	params := openapi.StringMap{"k": "v"}
 	req := openapi.ExecutionRequest{
 		TargetCluster: "c1",
 		Jira:          "JIRA-1",

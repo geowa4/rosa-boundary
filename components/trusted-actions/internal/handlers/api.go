@@ -248,11 +248,11 @@ func (h *APIHandler) ListExecutions(w http.ResponseWriter, r *http.Request, para
 		filter.ApprovalState = &a
 	}
 	if params.DryRun != nil {
-		b := *params.DryRun == openapi.ListExecutionsParamsDryRunTrue
+		b := *params.DryRun == openapi.True
 		filter.DryRun = &b
 	}
 	if params.Force != nil {
-		b := *params.Force == openapi.ListExecutionsParamsForceTrue
+		b := *params.Force == openapi.True
 		filter.Force = &b
 	}
 
