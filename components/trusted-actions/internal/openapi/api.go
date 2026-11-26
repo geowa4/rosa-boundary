@@ -193,7 +193,8 @@ type AuditEntry struct {
 	Jira   *string    `json:"jira,omitempty"`
 	Method HttpMethod `json:"method"`
 
-	// Path Full request URI (path + query parameters)
+	// Path Full request URI (path + query parameters), for example
+	// `/api/v0/trusted-actions/get_pods/run`
 	Path string `json:"path"`
 
 	// StatusCode HTTP response status code
@@ -202,10 +203,11 @@ type AuditEntry struct {
 	// TargetCluster Target cluster (populated for POST /run calls; empty otherwise)
 	TargetCluster *string `json:"target_cluster,omitempty"`
 
-	// Timestamp When the API call was made (nanosecond precision)
+	// Timestamp When the API call was made (nanosecond precision), for example
+	// `2026-06-12T10:00:00.123456789Z`
 	Timestamp time.Time `json:"timestamp"`
 
-	// Username OCM username of caller
+	// Username OCM username of caller, for example `srep-user`
 	Username string `json:"username"`
 }
 
@@ -236,11 +238,12 @@ type BooleanString string
 
 // Error The body of every error response
 type Error struct {
-	// Code Machine-readable error code
+	// Code Machine-readable error code, for example `invalid-params`
 	Code string    `json:"code"`
 	Kind ErrorKind `json:"kind"`
 
-	// Reason Human-readable error message
+	// Reason Human-readable error message, for example
+	// `specify namespace or set all_namespaces=true`
 	Reason string `json:"reason"`
 }
 
@@ -251,7 +254,7 @@ type ErrorKind string
 type Execution struct {
 	UnderscoreLinks *ExecutionLinks `json:"_links,omitempty"`
 
-	// Action Trusted Action name
+	// Action Trusted Action name, for example `get_pods`
 	Action string `json:"action"`
 
 	// ApprovalState Approval lifecycle for an execution
@@ -275,14 +278,14 @@ type Execution struct {
 	// Id Execution ID (UUID)
 	Id openapi_types.UUID `json:"id"`
 
-	// Jira Associated Jira ticket
+	// Jira Associated Jira ticket, for example `ROSAENG-1234`
 	Jira *string `json:"jira,omitempty"`
 
-	// ManifestWorkName Dispatch resource name
+	// ManifestWorkName Dispatch resource name, for example `ta-fa65418c-...`
 	ManifestWorkName *string    `json:"manifest_work_name,omitempty"`
 	Params           *StringMap `json:"params,omitempty"`
 
-	// Revision Git SHA of TA definition
+	// Revision Git SHA of TA definition, for example `a1b2c3d`
 	Revision *string `json:"revision,omitempty"`
 
 	// RunnerSeconds Runner Job wall-clock time in seconds
@@ -294,7 +297,7 @@ type Execution struct {
 	// Status Lifecycle state of a Trusted Action execution
 	Status ExecutionStatus `json:"status"`
 
-	// TargetCluster Target cluster identifier
+	// TargetCluster Target cluster identifier, for example `id-12345`
 	TargetCluster string `json:"target_cluster"`
 
 	// Type Whether the Trusted Action is read-only or mutating
@@ -306,7 +309,7 @@ type Execution struct {
 	// UploadSeconds Time from runner completion to uploader completion in seconds
 	UploadSeconds *int `json:"upload_seconds,omitempty"`
 
-	// Username OCM username of caller
+	// Username OCM username of caller, for example `srep-user`
 	Username *string `json:"username,omitempty"`
 }
 
@@ -336,7 +339,7 @@ type ExecutionList struct {
 type ExecutionOutput struct {
 	UnderscoreLinks *ExecutionOutputLinks `json:"_links,omitempty"`
 
-	// Message Execution message/logs
+	// Message Execution message/logs, for example `listed 0 pods in kube-system`
 	Message string `json:"message"`
 
 	// Resources Kube objects list
@@ -362,7 +365,7 @@ type ExecutionRequest struct {
 	Jira   string     `json:"jira"`
 	Params *StringMap `json:"params,omitempty"`
 
-	// TargetCluster Target cluster identifier
+	// TargetCluster Target cluster identifier, for example `id-12345`
 	TargetCluster string `json:"target_cluster"`
 }
 
@@ -401,7 +404,7 @@ type TrustedAction struct {
 	// DryRunAction Name of a read TA to execute when dry_run is set
 	DryRunAction *string `json:"dry_run_action,omitempty"`
 
-	// Name Trusted Action name
+	// Name Trusted Action name, for example `get_pods`
 	Name string `json:"name"`
 
 	// Params Full parameter definitions
@@ -441,7 +444,7 @@ type TrustedActionParam struct {
 	// Description Human-readable parameter description
 	Description *string `json:"description,omitempty"`
 
-	// Name Parameter name
+	// Name Parameter name, for example `namespace`
 	Name string `json:"name"`
 
 	// Required Whether the parameter is required
@@ -453,7 +456,7 @@ type TrustedActionSummary struct {
 	// Description Human-readable description of the action
 	Description string `json:"description"`
 
-	// Name Trusted Action name
+	// Name Trusted Action name, for example `get_pods`
 	Name string `json:"name"`
 
 	// Scope Where the Trusted Action executes (Kubernetes API or AWS API)

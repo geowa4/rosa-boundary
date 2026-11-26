@@ -44,6 +44,24 @@ service TrustedActions {
 /// Returns the catalog of all registered Trusted Actions with name, scope,
 /// type, and description. Parameters are not included; use Describe for full
 /// details.
+@examples([
+    {
+        title: "List the catalog"
+        output: {
+            body: {
+                items: [
+                    {
+                        name: "get_pods"
+                        scope: "kube-api"
+                        type: "read"
+                        description: "List pods with status, restarts, age, and node placement"
+                    }
+                ]
+                total: 1
+            }
+        }
+    }
+])
 @readonly
 @tags(["Catalog"])
 @http(method: "GET", uri: "/", code: 200)
@@ -61,6 +79,41 @@ operation Catalog {
 ///
 /// Returns full details of a Trusted Action including parameter definitions,
 /// authorization policy, write cooldown, and dry-run configuration.
+@examples([
+    {
+        title: "Describe get_pods"
+        input: { action: "get_pods" }
+        output: {
+            body: {
+                name: "get_pods"
+                scope: "kube-api"
+                type: "read"
+                description: "List pods with status, restarts, age, and node placement"
+                authorization: { approval: "none" }
+                write_cooldown_seconds: 0
+                dry_run_action: ""
+                params: [
+                    {
+                        name: "namespace"
+                        required: false
+                        default: ""
+                        description: "Target namespace (required unless all_namespaces=true)"
+                    }
+                ]
+            }
+        }
+    }
+    {
+        title: "Unknown action"
+        input: { action: "get_secretz" }
+        error: {
+            shapeId: NotFoundError
+            content: {
+                body: { kind: "Error", code: "unknown-action", reason: "Trusted action not found: get_secretz" }
+            }
+        }
+    }
+])
 @readonly
 @tags(["Catalog"])
 @http(method: "GET", uri: "/{action}", code: 200)
@@ -90,6 +143,170 @@ operation Describe {
 ///
 /// Returns 202 Accepted with an execution ID. The execution is dispatched for
 /// processing and can be polled via GetExecution.
+@examples([
+    {
+        title: "Run get_pods"
+        input: {
+            action: "get_pods"
+            body: {
+                target_cluster: "id-12345"
+                jira: "ROSAENG-1234"
+                params: { namespace: "openshift-logging", name: "collector-abc-123" }
+            }
+        }
+        output: {
+            body: {
+                id: "fa65418c-f4eb-4f5c-8314-baaeb695ba7d"
+                username: "srep-user"
+                action: "get_pods"
+                target_cluster: "id-12345"
+                scope: "kube-api"
+                type: "read"
+                jira: "ROSAENG-1234"
+                approval_state: "not_required"
+                status: "pending"
+                revision: "a1b2c3d"
+                params: { namespace: "openshift-logging", name: "collector-abc-123" }
+                dry_run: false
+                force: false
+                created_at: "2026-06-12T10:00:00Z"
+                updated_at: "2026-06-12T10:00:00Z"
+                links: {
+                    self: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d", method: "GET" }
+                }
+            }
+        }
+    }
+    {
+        title: "Invalid parameters"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: BadRequestError
+            content: {
+                body: { kind: "Error", code: "invalid-params", reason: "specify namespace or set all_namespaces=true" }
+            }
+        }
+    }
+    {
+        title: "Missing target cluster"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: BadRequestError
+            content: {
+                body: { kind: "Error", code: "missing-target-cluster", reason: "target_cluster is required" }
+            }
+        }
+    }
+    {
+        title: "Missing Jira ticket"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: BadRequestError
+            content: {
+                body: { kind: "Error", code: "missing-jira", reason: "jira is required" }
+            }
+        }
+    }
+    {
+        title: "Invalid Jira format"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: BadRequestError
+            content: {
+                body: {
+                    kind: "Error"
+                    code: "invalid-jira"
+                    reason: "jira does not have correct format; expected PROJECT-NUMBER (e.g. ROSAENG-1234)"
+                }
+            }
+        }
+    }
+    {
+        title: "Unknown action"
+        input: {
+            action: "get_secretz"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: NotFoundError
+            content: {
+                body: { kind: "Error", code: "unknown-action", reason: "Trusted action not found: get_secretz" }
+            }
+        }
+    }
+    {
+        title: "Write cooldown active"
+        input: {
+            action: "rollout_restart"
+            body: { target_cluster: "mc-useast1-1", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: RateLimitedError
+            content: {
+                body: {
+                    kind: "Error"
+                    code: "write-cooldown"
+                    reason: "action 'rollout_restart' was executed on 'mc-useast1-1' recently (cooldown: 300s); use force=true to bypass"
+                }
+            }
+        }
+    }
+    {
+        title: "Max concurrent limit reached"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "mc-useast1-1", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: RateLimitedError
+            content: {
+                body: {
+                    kind: "Error"
+                    code: "max-concurrent"
+                    reason: "target 'mc-useast1-1' has 10 active executions (max: 10); wait for some to complete"
+                }
+            }
+        }
+    }
+    {
+        title: "Store failure"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: InternalError
+            content: {
+                body: { kind: "Error", code: "store-error", reason: "Failed to create execution" }
+            }
+        }
+    }
+    {
+        title: "Dispatch failure"
+        input: {
+            action: "get_pods"
+            body: { target_cluster: "id-12345", jira: "ROSAENG-1234" }
+        }
+        error: {
+            shapeId: DispatchError
+            content: {
+                body: { kind: "Error", code: "dispatch-error", reason: "Failed to dispatch trusted action" }
+            }
+        }
+    }
+])
 @tags(["Executions"])
 @http(method: "POST", uri: "/{action}/run", code: 202)
 operation CreateExecution {
@@ -123,6 +340,49 @@ operation CreateExecution {
 ///
 /// Output can be fetched with GetExecutionOutput for terminal executions
 /// (succeeded, failed, timed_out).
+@examples([
+    {
+        title: "A completed execution"
+        input: { id: "fa65418c-f4eb-4f5c-8314-baaeb695ba7d" }
+        output: {
+            body: {
+                id: "fa65418c-f4eb-4f5c-8314-baaeb695ba7d"
+                username: "srep-user"
+                action: "get_pods"
+                target_cluster: "id-12345"
+                scope: "kube-api"
+                type: "read"
+                jira: "ROSAENG-1234"
+                approval_state: "not_required"
+                status: "succeeded"
+                revision: "a1b2c3d"
+                params: { namespace: "openshift-logging", name: "collector-abc-123" }
+                dry_run: false
+                force: false
+                created_at: "2026-06-12T10:00:00Z"
+                updated_at: "2026-06-12T10:00:29Z"
+                completed_at: "2026-06-12T10:00:29Z"
+                runner_seconds: 5
+                upload_seconds: 12
+                duration_seconds: 29
+                links: {
+                    self: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d", method: "GET" }
+                    output: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d/output", method: "GET" }
+                }
+            }
+        }
+    }
+    {
+        title: "Execution not found"
+        input: { id: "00000000-0000-0000-0000-000000000000" }
+        error: {
+            shapeId: NotFoundError
+            content: {
+                body: { kind: "Error", code: "not-found", reason: "Execution not found" }
+            }
+        }
+    }
+])
 @readonly
 @tags(["Executions"])
 @http(method: "GET", uri: "/runs/{id}", code: 200)
@@ -148,6 +408,32 @@ operation GetExecution {
 /// Retrieve an execution's output.
 ///
 /// Only works for terminal executions (succeeded, failed, timed_out).
+@examples([
+    {
+        title: "Output of a completed execution"
+        input: { exec_id: "fa65418c-f4eb-4f5c-8314-baaeb695ba7d" }
+        output: {
+            body: {
+                message: "listed 0 pods in kube-system"
+                resources: []
+                links: {
+                    self: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d/output", method: "GET" }
+                    execution: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d", method: "GET" }
+                }
+            }
+        }
+    }
+    {
+        title: "No output or execution not found"
+        input: { exec_id: "00000000-0000-0000-0000-000000000000" }
+        error: {
+            shapeId: NotFoundError
+            content: {
+                body: { kind: "Error", code: "not-found", reason: "No output for the execution or execution not found" }
+            }
+        }
+    }
+])
 @readonly
 @tags(["Executions"])
 @suppress(["OperationNameAmbiguity"])
@@ -177,6 +463,59 @@ operation GetExecutionOutput {
 /// Results are sorted by created_at descending (most recent first). List
 /// responses include metadata only; use GetExecutionOutput to fetch the output
 /// for each execution.
+@examples([
+    {
+        title: "Executions from the last 24 hours"
+        input: { since: "24h" }
+        output: {
+            body: {
+                items: [
+                    {
+                        id: "fa65418c-f4eb-4f5c-8314-baaeb695ba7d"
+                        username: "srep-user"
+                        action: "get_pods"
+                        target_cluster: "id-12345"
+                        scope: "kube-api"
+                        type: "read"
+                        jira: "ROSAENG-1234"
+                        approval_state: "not_required"
+                        status: "succeeded"
+                        revision: "a1b2c3d"
+                        params: { namespace: "openshift-logging", name: "collector-abc-123" }
+                        dry_run: false
+                        force: false
+                        created_at: "2026-06-12T10:00:00Z"
+                        updated_at: "2026-06-12T10:00:29Z"
+                        completed_at: "2026-06-12T10:00:29Z"
+                        runner_seconds: 5
+                        upload_seconds: 12
+                        duration_seconds: 29
+                        links: {
+                            self: { href: "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d", method: "GET" }
+                        }
+                    }
+                ]
+                total: 1
+                page: 1
+                limit: 20
+                has_more: false
+            }
+        }
+    }
+    {
+        title: "Executions since a specific time"
+        input: { since: "2026-06-10T00:00:00Z", status: "failed" }
+        output: {
+            body: {
+                items: []
+                total: 0
+                page: 1
+                limit: 20
+                has_more: false
+            }
+        }
+    }
+])
 @readonly
 @tags(["Executions"])
 @http(method: "GET", uri: "/runs", code: 200)
@@ -250,6 +589,46 @@ operation ListExecutions {
 /// sorted by timestamp descending (most recent first). All entries share a
 /// uniform schema; fields not applicable to a given call type are empty
 /// strings.
+@examples([
+    {
+        title: "Recent audit entries"
+        input: { since: "1h" }
+        output: {
+            body: {
+                kind: "AuditList"
+                items: [
+                    {
+                        id: "e2f91a3b-5c1d-4a7e-9b2f-3d4c5e6f7a8b"
+                        username: "srep-user"
+                        method: "POST"
+                        path: "/api/v0/trusted-actions/get_pods/run"
+                        action: "get_pods"
+                        target_cluster: "mc-useast1-1"
+                        execution_id: "1a2cc9ec-fac0-43eb-ba2b-b3f1124f6aea"
+                        jira: "ROSAENG-1234"
+                        approval_state: "not_required"
+                        status_code: 202
+                        timestamp: "2026-06-12T10:00:00.123456789Z"
+                    }
+                ]
+                total: 1
+                page: 1
+                limit: 50
+                has_more: false
+            }
+        }
+    }
+    {
+        title: "Audit logging not enabled"
+        input: {}
+        error: {
+            shapeId: NotFoundError
+            content: {
+                body: { kind: "Error", code: "audit-disabled", reason: "Audit logging is not enabled" }
+            }
+        }
+    }
+])
 @readonly
 @tags(["Audit"])
 @http(method: "GET", uri: "/audit", code: 200)
@@ -331,7 +710,7 @@ structure TrustedAction with [TrustedActionSummaryFields] {
 
 @mixin
 structure TrustedActionSummaryFields {
-    /// Trusted Action name
+    /// Trusted Action name, for example `get_pods`
     @required
     name: String
 
@@ -360,7 +739,7 @@ structure TrustedActionAuthorization {
 }
 
 structure TrustedActionParam {
-    /// Parameter name
+    /// Parameter name, for example `namespace`
     @required
     name: String
 
@@ -398,14 +777,14 @@ structure Execution {
     @required
     id: String
 
-    /// OCM username of caller
+    /// OCM username of caller, for example `srep-user`
     username: String
 
-    /// Trusted Action name
+    /// Trusted Action name, for example `get_pods`
     @required
     action: String
 
-    /// Target cluster identifier
+    /// Target cluster identifier, for example `id-12345`
     @required
     target_cluster: String
 
@@ -413,7 +792,7 @@ structure Execution {
 
     type: ActionType
 
-    /// Associated Jira ticket
+    /// Associated Jira ticket, for example `ROSAENG-1234`
     jira: String
 
     approval_state: ApprovalState
@@ -421,13 +800,13 @@ structure Execution {
     @required
     status: ExecutionStatus
 
-    /// Git SHA of TA definition
+    /// Git SHA of TA definition, for example `a1b2c3d`
     revision: String
 
     /// Parameters passed at submission time
     params: StringMap
 
-    /// Dispatch resource name
+    /// Dispatch resource name, for example `ta-fa65418c-...`
     manifest_work_name: String
 
     /// Whether this was a dry-run execution
@@ -486,7 +865,7 @@ structure ExecutionList {
 }
 
 structure ExecutionRequest {
-    /// Target cluster identifier
+    /// Target cluster identifier, for example `id-12345`
     @required
     target_cluster: String
 
@@ -495,7 +874,8 @@ structure ExecutionRequest {
     @required
     jira: JiraTicket
 
-    /// Key-value pairs of TA parameters (all values are strings)
+    /// Key-value pairs of TA parameters (all values are strings), for example
+    /// `{"namespace": "openshift-logging", "name": "collector-abc-123"}`
     params: StringMap
 
     /// Bypass write cooldown and max-concurrent limits
@@ -506,7 +886,7 @@ structure ExecutionRequest {
 }
 
 structure ExecutionOutput {
-    /// Execution message/logs
+    /// Execution message/logs, for example `listed 0 pods in kube-system`
     @required
     message: String
 
@@ -596,7 +976,7 @@ structure AuditEntry {
     @required
     id: String
 
-    /// OCM username of caller
+    /// OCM username of caller, for example `srep-user`
     @required
     username: String
 
@@ -604,7 +984,8 @@ structure AuditEntry {
     @required
     method: HttpMethod
 
-    /// Full request URI (path + query parameters)
+    /// Full request URI (path + query parameters), for example
+    /// `/api/v0/trusted-actions/get_pods/run`
     @required
     path: String
 
@@ -629,7 +1010,8 @@ structure AuditEntry {
     @required
     status_code: Integer
 
-    /// When the API call was made (nanosecond precision)
+    /// When the API call was made (nanosecond precision), for example
+    /// `2026-06-12T10:00:00.123456789Z`
     @required
     timestamp: DateTime
 }
@@ -682,11 +1064,12 @@ structure Error {
     @required
     kind: ErrorKind
 
-    /// Machine-readable error code
+    /// Machine-readable error code, for example `invalid-params`
     @required
     code: String
 
-    /// Human-readable error message
+    /// Human-readable error message, for example
+    /// `specify namespace or set all_namespaces=true`
     @required
     reason: String
 }

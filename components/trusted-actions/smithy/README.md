@@ -63,6 +63,10 @@ first use. `generate`, `build` and `test` use the committed
   logs a warning about this on each build. Code generated directly from the
   model sees those members as plain strings. A new UUID member needs its own
   `jsonAdd` entry.
+- Smithy has no per-member `example` trait. Request, response and error
+  examples are `@examples` on each operation, which become OpenAPI media-type
+  examples. Where a single member benefits from an example, it is written into
+  that member's documentation ("for example `get_pods`").
 - Each documented error status has its own error shape; all carry the same
   `Error` body.
 - The model documents the statuses listed on each operation. Statuses the

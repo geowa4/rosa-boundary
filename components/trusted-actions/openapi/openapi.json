@@ -17,6 +17,23 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TrustedActionCatalog"
+                                },
+                                "examples": {
+                                    "Catalog_example1": {
+                                        "summary": "List the catalog",
+                                        "description": "",
+                                        "value": {
+                                            "items": [
+                                                {
+                                                    "name": "get_pods",
+                                                    "scope": "kube-api",
+                                                    "type": "read",
+                                                    "description": "List pods with status, restarts, age, and node placement"
+                                                }
+                                            ],
+                                            "total": 1
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -105,6 +122,13 @@
                         "schema": {
                             "type": "string",
                             "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp."
+                        },
+                        "examples": {
+                            "ListAuditEntries_example1": {
+                                "summary": "Recent audit entries",
+                                "description": "",
+                                "value": "1h"
+                            }
                         }
                     }
                 ],
@@ -115,6 +139,34 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AuditList"
+                                },
+                                "examples": {
+                                    "ListAuditEntries_example1": {
+                                        "summary": "Recent audit entries",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "AuditList",
+                                            "items": [
+                                                {
+                                                    "id": "e2f91a3b-5c1d-4a7e-9b2f-3d4c5e6f7a8b",
+                                                    "username": "srep-user",
+                                                    "method": "POST",
+                                                    "path": "/api/v0/trusted-actions/get_pods/run",
+                                                    "action": "get_pods",
+                                                    "target_cluster": "mc-useast1-1",
+                                                    "execution_id": "1a2cc9ec-fac0-43eb-ba2b-b3f1124f6aea",
+                                                    "jira": "ROSAENG-1234",
+                                                    "approval_state": "not_required",
+                                                    "status_code": 202,
+                                                    "timestamp": "2026-06-12T10:00:00.123456789Z"
+                                                }
+                                            ],
+                                            "total": 1,
+                                            "page": 1,
+                                            "limit": 50,
+                                            "has_more": false
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -125,6 +177,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "ListAuditEntries_example2": {
+                                        "summary": "Audit logging not enabled",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "audit-disabled",
+                                            "reason": "Audit logging is not enabled"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -169,6 +232,13 @@
                         "description": "Filter by execution status",
                         "schema": {
                             "$ref": "#/components/schemas/ExecutionStatus"
+                        },
+                        "examples": {
+                            "ListExecutions_example2": {
+                                "summary": "Executions since a specific time",
+                                "description": "",
+                                "value": "failed"
+                            }
                         }
                     },
                     {
@@ -245,6 +315,18 @@
                         "schema": {
                             "type": "string",
                             "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp (2026-06-10T00:00:00Z)."
+                        },
+                        "examples": {
+                            "ListExecutions_example1": {
+                                "summary": "Executions from the last 24 hours",
+                                "description": "",
+                                "value": "24h"
+                            },
+                            "ListExecutions_example2": {
+                                "summary": "Executions since a specific time",
+                                "description": "",
+                                "value": "2026-06-10T00:00:00Z"
+                            }
                         }
                     }
                 ],
@@ -255,6 +337,61 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ExecutionList"
+                                },
+                                "examples": {
+                                    "ListExecutions_example1": {
+                                        "summary": "Executions from the last 24 hours",
+                                        "description": "",
+                                        "value": {
+                                            "items": [
+                                                {
+                                                    "id": "fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                                    "username": "srep-user",
+                                                    "action": "get_pods",
+                                                    "target_cluster": "id-12345",
+                                                    "scope": "kube-api",
+                                                    "type": "read",
+                                                    "jira": "ROSAENG-1234",
+                                                    "approval_state": "not_required",
+                                                    "status": "succeeded",
+                                                    "revision": "a1b2c3d",
+                                                    "params": {
+                                                        "namespace": "openshift-logging",
+                                                        "name": "collector-abc-123"
+                                                    },
+                                                    "dry_run": false,
+                                                    "force": false,
+                                                    "created_at": "2026-06-12T10:00:00Z",
+                                                    "updated_at": "2026-06-12T10:00:29Z",
+                                                    "completed_at": "2026-06-12T10:00:29Z",
+                                                    "runner_seconds": 5,
+                                                    "upload_seconds": 12,
+                                                    "duration_seconds": 29,
+                                                    "_links": {
+                                                        "self": {
+                                                            "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                                            "method": "GET"
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "total": 1,
+                                            "page": 1,
+                                            "limit": 20,
+                                            "has_more": false
+                                        }
+                                    },
+                                    "ListExecutions_example2": {
+                                        "summary": "Executions since a specific time",
+                                        "description": "",
+                                        "value": {
+                                            "items": [],
+                                            "total": 0,
+                                            "page": 1,
+                                            "limit": 20,
+                                            "has_more": false
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -279,7 +416,19 @@
                             "description": "Execution ID (UUID)",
                             "format": "uuid"
                         },
-                        "required": true
+                        "required": true,
+                        "examples": {
+                            "GetExecutionOutput_example1": {
+                                "summary": "Output of a completed execution",
+                                "description": "",
+                                "value": "fa65418c-f4eb-4f5c-8314-baaeb695ba7d"
+                            },
+                            "GetExecutionOutput_example2": {
+                                "summary": "No output or execution not found",
+                                "description": "",
+                                "value": "00000000-0000-0000-0000-000000000000"
+                            }
+                        }
                     }
                 ],
                 "responses": {
@@ -289,6 +438,26 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ExecutionOutput"
+                                },
+                                "examples": {
+                                    "GetExecutionOutput_example1": {
+                                        "summary": "Output of a completed execution",
+                                        "description": "",
+                                        "value": {
+                                            "message": "listed 0 pods in kube-system",
+                                            "resources": [],
+                                            "_links": {
+                                                "self": {
+                                                    "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d/output",
+                                                    "method": "GET"
+                                                },
+                                                "execution": {
+                                                    "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                                    "method": "GET"
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -299,6 +468,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "GetExecutionOutput_example2": {
+                                        "summary": "No output or execution not found",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "not-found",
+                                            "reason": "No output for the execution or execution not found"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -323,7 +503,19 @@
                             "description": "Execution ID (UUID)",
                             "format": "uuid"
                         },
-                        "required": true
+                        "required": true,
+                        "examples": {
+                            "GetExecution_example1": {
+                                "summary": "A completed execution",
+                                "description": "",
+                                "value": "fa65418c-f4eb-4f5c-8314-baaeb695ba7d"
+                            },
+                            "GetExecution_example2": {
+                                "summary": "Execution not found",
+                                "description": "",
+                                "value": "00000000-0000-0000-0000-000000000000"
+                            }
+                        }
                     }
                 ],
                 "responses": {
@@ -333,6 +525,46 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Execution"
+                                },
+                                "examples": {
+                                    "GetExecution_example1": {
+                                        "summary": "A completed execution",
+                                        "description": "",
+                                        "value": {
+                                            "id": "fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                            "username": "srep-user",
+                                            "action": "get_pods",
+                                            "target_cluster": "id-12345",
+                                            "scope": "kube-api",
+                                            "type": "read",
+                                            "jira": "ROSAENG-1234",
+                                            "approval_state": "not_required",
+                                            "status": "succeeded",
+                                            "revision": "a1b2c3d",
+                                            "params": {
+                                                "namespace": "openshift-logging",
+                                                "name": "collector-abc-123"
+                                            },
+                                            "dry_run": false,
+                                            "force": false,
+                                            "created_at": "2026-06-12T10:00:00Z",
+                                            "updated_at": "2026-06-12T10:00:29Z",
+                                            "completed_at": "2026-06-12T10:00:29Z",
+                                            "runner_seconds": 5,
+                                            "upload_seconds": 12,
+                                            "duration_seconds": 29,
+                                            "_links": {
+                                                "self": {
+                                                    "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                                    "method": "GET"
+                                                },
+                                                "output": {
+                                                    "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d/output",
+                                                    "method": "GET"
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -343,6 +575,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "GetExecution_example2": {
+                                        "summary": "Execution not found",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "not-found",
+                                            "reason": "Execution not found"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -366,7 +609,19 @@
                             "type": "string",
                             "description": "Trusted Action name (e.g. get_pods, rollout_restart)"
                         },
-                        "required": true
+                        "required": true,
+                        "examples": {
+                            "Describe_example1": {
+                                "summary": "Describe get_pods",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "Describe_example2": {
+                                "summary": "Unknown action",
+                                "description": "",
+                                "value": "get_secretz"
+                            }
+                        }
                     }
                 ],
                 "responses": {
@@ -376,6 +631,31 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TrustedAction"
+                                },
+                                "examples": {
+                                    "Describe_example1": {
+                                        "summary": "Describe get_pods",
+                                        "description": "",
+                                        "value": {
+                                            "name": "get_pods",
+                                            "scope": "kube-api",
+                                            "type": "read",
+                                            "description": "List pods with status, restarts, age, and node placement",
+                                            "authorization": {
+                                                "approval": "none"
+                                            },
+                                            "write_cooldown_seconds": 0,
+                                            "dry_run_action": "",
+                                            "params": [
+                                                {
+                                                    "name": "namespace",
+                                                    "required": false,
+                                                    "default": "",
+                                                    "description": "Target namespace (required unless all_namespaces=true)"
+                                                }
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -386,6 +666,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "Describe_example2": {
+                                        "summary": "Unknown action",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "unknown-action",
+                                            "reason": "Trusted action not found: get_secretz"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -405,6 +696,92 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ExecutionRequest"
+                            },
+                            "examples": {
+                                "CreateExecution_example1": {
+                                    "summary": "Run get_pods",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234",
+                                        "params": {
+                                            "namespace": "openshift-logging",
+                                            "name": "collector-abc-123"
+                                        }
+                                    }
+                                },
+                                "CreateExecution_example10": {
+                                    "summary": "Dispatch failure",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example2": {
+                                    "summary": "Invalid parameters",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example3": {
+                                    "summary": "Missing target cluster",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example4": {
+                                    "summary": "Missing Jira ticket",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example5": {
+                                    "summary": "Invalid Jira format",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example6": {
+                                    "summary": "Unknown action",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example7": {
+                                    "summary": "Write cooldown active",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "mc-useast1-1",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example8": {
+                                    "summary": "Max concurrent limit reached",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "mc-useast1-1",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                },
+                                "CreateExecution_example9": {
+                                    "summary": "Store failure",
+                                    "description": "",
+                                    "value": {
+                                        "target_cluster": "id-12345",
+                                        "jira": "ROSAENG-1234"
+                                    }
+                                }
                             }
                         }
                     },
@@ -419,7 +796,59 @@
                             "type": "string",
                             "description": "Trusted Action name (e.g. get_pods, rollout_restart)"
                         },
-                        "required": true
+                        "required": true,
+                        "examples": {
+                            "CreateExecution_example1": {
+                                "summary": "Run get_pods",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example10": {
+                                "summary": "Dispatch failure",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example2": {
+                                "summary": "Invalid parameters",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example3": {
+                                "summary": "Missing target cluster",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example4": {
+                                "summary": "Missing Jira ticket",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example5": {
+                                "summary": "Invalid Jira format",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example6": {
+                                "summary": "Unknown action",
+                                "description": "",
+                                "value": "get_secretz"
+                            },
+                            "CreateExecution_example7": {
+                                "summary": "Write cooldown active",
+                                "description": "",
+                                "value": "rollout_restart"
+                            },
+                            "CreateExecution_example8": {
+                                "summary": "Max concurrent limit reached",
+                                "description": "",
+                                "value": "get_pods"
+                            },
+                            "CreateExecution_example9": {
+                                "summary": "Store failure",
+                                "description": "",
+                                "value": "get_pods"
+                            }
+                        }
                     }
                 ],
                 "responses": {
@@ -429,6 +858,38 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Execution"
+                                },
+                                "examples": {
+                                    "CreateExecution_example1": {
+                                        "summary": "Run get_pods",
+                                        "description": "",
+                                        "value": {
+                                            "id": "fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                            "username": "srep-user",
+                                            "action": "get_pods",
+                                            "target_cluster": "id-12345",
+                                            "scope": "kube-api",
+                                            "type": "read",
+                                            "jira": "ROSAENG-1234",
+                                            "approval_state": "not_required",
+                                            "status": "pending",
+                                            "revision": "a1b2c3d",
+                                            "params": {
+                                                "namespace": "openshift-logging",
+                                                "name": "collector-abc-123"
+                                            },
+                                            "dry_run": false,
+                                            "force": false,
+                                            "created_at": "2026-06-12T10:00:00Z",
+                                            "updated_at": "2026-06-12T10:00:00Z",
+                                            "_links": {
+                                                "self": {
+                                                    "href": "/api/v0/trusted-actions/runs/fa65418c-f4eb-4f5c-8314-baaeb695ba7d",
+                                                    "method": "GET"
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -439,6 +900,44 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "CreateExecution_example2": {
+                                        "summary": "Invalid parameters",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "invalid-params",
+                                            "reason": "specify namespace or set all_namespaces=true"
+                                        }
+                                    },
+                                    "CreateExecution_example3": {
+                                        "summary": "Missing target cluster",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "missing-target-cluster",
+                                            "reason": "target_cluster is required"
+                                        }
+                                    },
+                                    "CreateExecution_example4": {
+                                        "summary": "Missing Jira ticket",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "missing-jira",
+                                            "reason": "jira is required"
+                                        }
+                                    },
+                                    "CreateExecution_example5": {
+                                        "summary": "Invalid Jira format",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "invalid-jira",
+                                            "reason": "jira does not have correct format; expected PROJECT-NUMBER (e.g. ROSAENG-1234)"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -449,6 +948,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "CreateExecution_example6": {
+                                        "summary": "Unknown action",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "unknown-action",
+                                            "reason": "Trusted action not found: get_secretz"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -459,6 +969,26 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "CreateExecution_example7": {
+                                        "summary": "Write cooldown active",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "write-cooldown",
+                                            "reason": "action 'rollout_restart' was executed on 'mc-useast1-1' recently (cooldown: 300s); use force=true to bypass"
+                                        }
+                                    },
+                                    "CreateExecution_example8": {
+                                        "summary": "Max concurrent limit reached",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "max-concurrent",
+                                            "reason": "target 'mc-useast1-1' has 10 active executions (max: 10); wait for some to complete"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -469,6 +999,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "CreateExecution_example9": {
+                                        "summary": "Store failure",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "store-error",
+                                            "reason": "Failed to create execution"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -479,6 +1020,17 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "CreateExecution_example10": {
+                                        "summary": "Dispatch failure",
+                                        "description": "",
+                                        "value": {
+                                            "kind": "Error",
+                                            "code": "dispatch-error",
+                                            "reason": "Failed to dispatch trusted action"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -520,14 +1072,14 @@
                     },
                     "username": {
                         "type": "string",
-                        "description": "OCM username of caller"
+                        "description": "OCM username of caller, for example `srep-user`"
                     },
                     "method": {
                         "$ref": "#/components/schemas/HttpMethod"
                     },
                     "path": {
                         "type": "string",
-                        "description": "Full request URI (path + query parameters)"
+                        "description": "Full request URI (path + query parameters), for example\n`/api/v0/trusted-actions/get_pods/run`"
                     },
                     "action": {
                         "type": "string",
@@ -555,7 +1107,7 @@
                     },
                     "timestamp": {
                         "type": "string",
-                        "description": "When the API call was made (nanosecond precision)",
+                        "description": "When the API call was made (nanosecond precision), for example\n`2026-06-12T10:00:00.123456789Z`",
                         "format": "date-time"
                     }
                 },
@@ -630,11 +1182,11 @@
                     },
                     "code": {
                         "type": "string",
-                        "description": "Machine-readable error code"
+                        "description": "Machine-readable error code, for example `invalid-params`"
                     },
                     "reason": {
                         "type": "string",
-                        "description": "Human-readable error message"
+                        "description": "Human-readable error message, for example\n`specify namespace or set all_namespaces=true`"
                     }
                 },
                 "required": [
@@ -659,15 +1211,15 @@
                     },
                     "username": {
                         "type": "string",
-                        "description": "OCM username of caller"
+                        "description": "OCM username of caller, for example `srep-user`"
                     },
                     "action": {
                         "type": "string",
-                        "description": "Trusted Action name"
+                        "description": "Trusted Action name, for example `get_pods`"
                     },
                     "target_cluster": {
                         "type": "string",
-                        "description": "Target cluster identifier"
+                        "description": "Target cluster identifier, for example `id-12345`"
                     },
                     "scope": {
                         "$ref": "#/components/schemas/Scope"
@@ -677,7 +1229,7 @@
                     },
                     "jira": {
                         "type": "string",
-                        "description": "Associated Jira ticket"
+                        "description": "Associated Jira ticket, for example `ROSAENG-1234`"
                     },
                     "approval_state": {
                         "$ref": "#/components/schemas/ApprovalState"
@@ -687,14 +1239,14 @@
                     },
                     "revision": {
                         "type": "string",
-                        "description": "Git SHA of TA definition"
+                        "description": "Git SHA of TA definition, for example `a1b2c3d`"
                     },
                     "params": {
                         "$ref": "#/components/schemas/StringMap"
                     },
                     "manifest_work_name": {
                         "type": "string",
-                        "description": "Dispatch resource name"
+                        "description": "Dispatch resource name, for example `ta-fa65418c-...`"
                     },
                     "dry_run": {
                         "type": "boolean",
@@ -797,7 +1349,7 @@
                 "properties": {
                     "message": {
                         "type": "string",
-                        "description": "Execution message/logs"
+                        "description": "Execution message/logs, for example `listed 0 pods in kube-system`"
                     },
                     "resources": {
                         "type": "array",
@@ -835,7 +1387,7 @@
                 "properties": {
                     "target_cluster": {
                         "type": "string",
-                        "description": "Target cluster identifier"
+                        "description": "Target cluster identifier, for example `id-12345`"
                     },
                     "jira": {
                         "type": "string",
@@ -923,7 +1475,7 @@
                 "properties": {
                     "name": {
                         "type": "string",
-                        "description": "Trusted Action name"
+                        "description": "Trusted Action name, for example `get_pods`"
                     },
                     "scope": {
                         "$ref": "#/components/schemas/Scope"
@@ -996,7 +1548,7 @@
                 "properties": {
                     "name": {
                         "type": "string",
-                        "description": "Parameter name"
+                        "description": "Parameter name, for example `namespace`"
                     },
                     "required": {
                         "type": "boolean",
@@ -1020,7 +1572,7 @@
                 "properties": {
                     "name": {
                         "type": "string",
-                        "description": "Trusted Action name"
+                        "description": "Trusted Action name, for example `get_pods`"
                     },
                     "scope": {
                         "$ref": "#/components/schemas/Scope"
