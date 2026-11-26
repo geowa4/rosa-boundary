@@ -804,7 +804,7 @@ structure Execution {
     revision: String
 
     /// Parameters passed at submission time
-    params: StringMap
+    params: ExecutionParams
 
     /// Dispatch resource name, for example `ta-fa65418c-...`
     manifest_work_name: String
@@ -876,7 +876,7 @@ structure ExecutionRequest {
 
     /// Key-value pairs of TA parameters (all values are strings), for example
     /// `{"namespace": "openshift-logging", "name": "collector-abc-123"}`
-    params: StringMap
+    params: ExecutionParams
 
     /// Bypass write cooldown and max-concurrent limits
     force: Boolean = false
@@ -950,7 +950,9 @@ enum BooleanString {
 @pattern("^[A-Z]+-\\d+$")
 string JiraTicket
 
-map StringMap {
+/// Key-value pairs of Trusted Action parameters. All values are strings, for
+/// example `{"namespace": "openshift-logging", "name": "collector-abc-123"}`.
+map ExecutionParams {
     key: String
     value: String
 }

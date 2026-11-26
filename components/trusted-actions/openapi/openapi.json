@@ -1242,7 +1242,7 @@
                         "description": "Git SHA of TA definition, for example `a1b2c3d`"
                     },
                     "params": {
-                        "$ref": "#/components/schemas/StringMap"
+                        "$ref": "#/components/schemas/ExecutionParams"
                     },
                     "manifest_work_name": {
                         "type": "string",
@@ -1382,6 +1382,13 @@
                     "self"
                 ]
             },
+            "ExecutionParams": {
+                "type": "object",
+                "additionalProperties": {
+                    "type": "string"
+                },
+                "description": "Key-value pairs of Trusted Action parameters. All values are strings, for\nexample `{\"namespace\": \"openshift-logging\", \"name\": \"collector-abc-123\"}`."
+            },
             "ExecutionRequest": {
                 "type": "object",
                 "properties": {
@@ -1395,7 +1402,7 @@
                         "description": "Jira ticket reference; must match PROJECT-NUMBER format\n(e.g. ROSAENG-1234)"
                     },
                     "params": {
-                        "$ref": "#/components/schemas/StringMap"
+                        "$ref": "#/components/schemas/ExecutionParams"
                     },
                     "force": {
                         "type": "boolean",
@@ -1463,12 +1470,6 @@
                     "kube-api",
                     "aws-api"
                 ]
-            },
-            "StringMap": {
-                "type": "object",
-                "additionalProperties": {
-                    "type": "string"
-                }
             },
             "TrustedAction": {
                 "type": "object",

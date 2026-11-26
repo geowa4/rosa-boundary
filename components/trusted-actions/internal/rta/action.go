@@ -166,7 +166,7 @@ available parameters, their defaults, and which ones are required.`,
 			req := openapi.ExecutionRequest{
 				TargetCluster: fromFlag(cmd, "cluster"),
 				Jira:          fromFlag(cmd, "jira"),
-				Params:        (*openapi.StringMap)(params),
+				Params:        (*openapi.ExecutionParams)(params),
 				DryRun:        &dryRun,
 				Force:         &force,
 			}

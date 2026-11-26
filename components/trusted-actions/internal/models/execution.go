@@ -69,7 +69,7 @@ func (e *Execution) ToOpenAPI() openapi.Execution {
 	}
 
 	if e.Params != nil {
-		var params openapi.StringMap
+		var params openapi.ExecutionParams
 		if json.Unmarshal(*e.Params, &params) == nil {
 			out.Params = &params
 		}

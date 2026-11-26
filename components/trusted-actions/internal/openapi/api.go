@@ -282,8 +282,11 @@ type Execution struct {
 	Jira *string `json:"jira,omitempty"`
 
 	// ManifestWorkName Dispatch resource name, for example `ta-fa65418c-...`
-	ManifestWorkName *string    `json:"manifest_work_name,omitempty"`
-	Params           *StringMap `json:"params,omitempty"`
+	ManifestWorkName *string `json:"manifest_work_name,omitempty"`
+
+	// Params Key-value pairs of Trusted Action parameters. All values are strings, for
+	// example `{"namespace": "openshift-logging", "name": "collector-abc-123"}`.
+	Params *ExecutionParams `json:"params,omitempty"`
 
 	// Revision Git SHA of TA definition, for example `a1b2c3d`
 	Revision *string `json:"revision,omitempty"`
@@ -352,6 +355,10 @@ type ExecutionOutputLinks struct {
 	Self      HALLink `json:"self"`
 }
 
+// ExecutionParams Key-value pairs of Trusted Action parameters. All values are strings, for
+// example `{"namespace": "openshift-logging", "name": "collector-abc-123"}`.
+type ExecutionParams map[string]string
+
 // ExecutionRequest defines model for ExecutionRequest.
 type ExecutionRequest struct {
 	// DryRun Execute the TA's dry_run_action instead (preview)
@@ -362,8 +369,11 @@ type ExecutionRequest struct {
 
 	// Jira Jira ticket reference; must match PROJECT-NUMBER format
 	// (e.g. ROSAENG-1234)
-	Jira   string     `json:"jira"`
-	Params *StringMap `json:"params,omitempty"`
+	Jira string `json:"jira"`
+
+	// Params Key-value pairs of Trusted Action parameters. All values are strings, for
+	// example `{"namespace": "openshift-logging", "name": "collector-abc-123"}`.
+	Params *ExecutionParams `json:"params,omitempty"`
 
 	// TargetCluster Target cluster identifier, for example `id-12345`
 	TargetCluster string `json:"target_cluster"`
@@ -388,9 +398,6 @@ type KubeObject map[string]interface{}
 
 // Scope Where the Trusted Action executes (Kubernetes API or AWS API)
 type Scope string
-
-// StringMap defines model for StringMap.
-type StringMap map[string]string
 
 // TrustedAction defines model for TrustedAction.
 type TrustedAction struct {

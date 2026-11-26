@@ -60,7 +60,7 @@ func main() {
 				Jira:          jira,
 			}
 			if len(paramMap) > 0 {
-				reqBody.Params = (*openapi.StringMap)(&paramMap)
+				reqBody.Params = (*openapi.ExecutionParams)(&paramMap)
 			}
 			if dryRun {
 				reqBody.DryRun = &dryRun
