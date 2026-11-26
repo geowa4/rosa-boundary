@@ -1,0 +1,30 @@
+{
+    "version": "1.0",
+    "sources": ["model"],
+    "maven": {
+        "dependencies": [
+            "software.amazon.smithy:smithy-aws-traits:1.75.1",
+            "software.amazon.smithy:smithy-openapi:1.75.1"
+        ]
+    },
+    "plugins": {
+        "openapi": {
+            "service": "com.redhat.rosa.trustedactions#TrustedActions",
+            "protocol": "aws.protocols#restJson1",
+            "version": "3.0.2",
+            "tags": true,
+            "useIntegerType": true,
+            "disableIntegerFormat": true,
+            "jsonAdd": {
+                "/components/securitySchemes/smithy.api.httpBearerAuth/bearerFormat": "JWT",
+                "/paths/~1runs~1{id}/get/parameters/0/schema/format": "uuid",
+                "/paths/~1runs~1{exec_id}~1output/get/parameters/0/schema/format": "uuid",
+                "/components/schemas/Execution/properties/id/format": "uuid",
+                "/components/schemas/GetExecutionResponseContent/properties/id/format": "uuid",
+                "/components/schemas/CreateExecutionResponseContent/properties/id/format": "uuid",
+                "/components/schemas/AuditEntry/properties/id/format": "uuid",
+                "/components/schemas/HALLink/properties/href/format": "uri"
+            }
+        }
+    }
+}

@@ -63,6 +63,21 @@ generate-api: $(BUNDLED_SPEC_PATH) ## Generate Go server code from OpenAPI spec
 validate-spec: deps-npm ## Validate OpenAPI specification
 	npm run validate-spec
 
+# Smithy model (smithy/): an equivalent description of the API in ./openapi
+SMITHY ?= smithy
+SMITHY_DIR=./smithy
+SMITHY_OPENAPI=$(SMITHY_DIR)/openapi/TrustedActions.openapi.json
+
+.PHONY: smithy-build
+smithy-build: ## Validate the Smithy model and regenerate its OpenAPI output (requires the Smithy CLI)
+	cd $(SMITHY_DIR) && $(SMITHY) build
+	cp $(SMITHY_DIR)/build/smithy/source/openapi/TrustedActions.openapi.json $(SMITHY_OPENAPI)
+
+.PHONY: smithy-check
+smithy-check: smithy-build ## Fail if the committed Smithy output is stale or differs from the OpenAPI contract
+	git diff --exit-code -- $(SMITHY_OPENAPI)
+	go test -count=1 $(SMITHY_DIR)/...
+
 # Build (dev tools not released via goreleaser)
 .PHONY: build-cli
 build-cli: ## Build the action-cli binary (dev tool)

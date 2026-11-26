@@ -462,6 +462,8 @@ make validate-spec
 npm run preview-docs
 ```
 
+A [Smithy](https://smithy.io/) model of the same API lives in [`smithy/`](smithy/README.md). A test run by `make test` fails if it and the OpenAPI specification drift apart; update both when the API changes.
+
 ### Building and Testing
 
 ```bash
