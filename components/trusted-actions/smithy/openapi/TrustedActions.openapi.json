@@ -1,0 +1,1336 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "Trusted Actions API",
+        "version": "0.0.1",
+        "description": "The Trusted Actions API provides a controlled interface for executing\n**Trusted Actions** (TAs) against Red Hat managed clusters and AWS\nresources.\n\nOperators submit actions through the API; each execution is tracked,\ndispatched, and produces artifacts (output and logs) that can be\nretrieved through the API.\n\nAll URIs are relative to the `/api/v0/trusted-actions` base path of the\nAPI gateway.\n\nAuthentication uses an OCM JWT bearer token. The token is validated against\nthe Red Hat SSO JWKS endpoint; caller identity is extracted from the\n`username` JWT claim, with a fallback to `preferred_username`."
+    },
+    "paths": {
+        "/": {
+            "get": {
+                "description": "List all available Trusted Actions.\n\nReturns the catalog of all registered Trusted Actions with name, scope,\ntype, and description. Parameters are not included; use Describe for full\ndetails.",
+                "operationId": "Catalog",
+                "responses": {
+                    "200": {
+                        "description": "Catalog 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Catalog"
+                ]
+            }
+        },
+        "/audit": {
+            "get": {
+                "description": "List audit log entries for the authenticated account.\n\nEvery API call (except catalog and describe) is recorded. Entries are\nsorted by timestamp descending (most recent first). All entries share a\nuniform schema; fields not applicable to a given call type are empty\nstrings.",
+                "operationId": "ListAuditEntries",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number (1-based)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1,
+                            "description": "Page number (1-based)"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Max results per page (1-200)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50,
+                            "maximum": 200,
+                            "minimum": 1,
+                            "description": "Max results per page (1-200)"
+                        }
+                    },
+                    {
+                        "name": "action",
+                        "in": "query",
+                        "description": "Filter by Trusted Action name",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by Trusted Action name"
+                        }
+                    },
+                    {
+                        "name": "target",
+                        "in": "query",
+                        "description": "Filter by target cluster",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by target cluster"
+                        }
+                    },
+                    {
+                        "name": "operator",
+                        "in": "query",
+                        "description": "Filter by operator name",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by operator name"
+                        }
+                    },
+                    {
+                        "name": "method",
+                        "in": "query",
+                        "description": "Filter by HTTP method",
+                        "schema": {
+                            "$ref": "#/components/schemas/HttpMethod"
+                        }
+                    },
+                    {
+                        "name": "approval_state",
+                        "in": "query",
+                        "description": "Filter by approval state",
+                        "schema": {
+                            "$ref": "#/components/schemas/ApprovalState"
+                        }
+                    },
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp.",
+                        "schema": {
+                            "type": "string",
+                            "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListAuditEntries 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListAuditEntriesResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFoundError 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Audit"
+                ]
+            }
+        },
+        "/runs": {
+            "get": {
+                "description": "List executions for the authenticated account with filtering and\npagination.\n\nResults are sorted by created_at descending (most recent first). List\nresponses include metadata only; use GetExecutionOutput to fetch the output\nfor each execution.",
+                "operationId": "ListExecutions",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number (1-based)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1,
+                            "description": "Page number (1-based)"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Max results per page (1-100)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1,
+                            "description": "Max results per page (1-100)"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by execution status",
+                        "schema": {
+                            "$ref": "#/components/schemas/ExecutionStatus"
+                        }
+                    },
+                    {
+                        "name": "action",
+                        "in": "query",
+                        "description": "Filter by Trusted Action name (exact match)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by Trusted Action name (exact match)"
+                        }
+                    },
+                    {
+                        "name": "target",
+                        "in": "query",
+                        "description": "Filter by target cluster (exact match)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by target cluster (exact match)"
+                        }
+                    },
+                    {
+                        "name": "operator",
+                        "in": "query",
+                        "description": "Filter by operator name (exact match)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Filter by operator name (exact match)"
+                        }
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "description": "Filter by scope",
+                        "schema": {
+                            "$ref": "#/components/schemas/Scope"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Filter by type",
+                        "schema": {
+                            "$ref": "#/components/schemas/ActionType"
+                        }
+                    },
+                    {
+                        "name": "approval_state",
+                        "in": "query",
+                        "description": "Filter by approval state",
+                        "schema": {
+                            "$ref": "#/components/schemas/ApprovalState"
+                        }
+                    },
+                    {
+                        "name": "dry_run",
+                        "in": "query",
+                        "description": "Filter by dry-run flag",
+                        "schema": {
+                            "$ref": "#/components/schemas/BooleanString"
+                        }
+                    },
+                    {
+                        "name": "force",
+                        "in": "query",
+                        "description": "Filter by force flag",
+                        "schema": {
+                            "$ref": "#/components/schemas/BooleanString"
+                        }
+                    },
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp (2026-06-10T00:00:00Z).",
+                        "schema": {
+                            "type": "string",
+                            "description": "Time filter. Accepts duration shorthand (30s, 5m, 1h, 24h, 7d) or\nRFC3339 timestamp (2026-06-10T00:00:00Z)."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListExecutions 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListExecutionsResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Executions"
+                ]
+            }
+        },
+        "/runs/{exec_id}/output": {
+            "get": {
+                "description": "Retrieve an execution's output.\n\nOnly works for terminal executions (succeeded, failed, timed_out).",
+                "operationId": "GetExecutionOutput",
+                "parameters": [
+                    {
+                        "name": "exec_id",
+                        "in": "path",
+                        "description": "Execution ID (UUID)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Execution ID (UUID)",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetExecutionOutput 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetExecutionOutputResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFoundError 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Executions"
+                ]
+            }
+        },
+        "/runs/{id}": {
+            "get": {
+                "description": "Retrieve an execution's metadata.\n\nOutput can be fetched with GetExecutionOutput for terminal executions\n(succeeded, failed, timed_out).",
+                "operationId": "GetExecution",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Execution ID (UUID)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Execution ID (UUID)",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetExecution 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetExecutionResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFoundError 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Executions"
+                ]
+            }
+        },
+        "/{action}": {
+            "get": {
+                "description": "Describe a specific Trusted Action.\n\nReturns full details of a Trusted Action including parameter definitions,\nauthorization policy, write cooldown, and dry-run configuration.",
+                "operationId": "Describe",
+                "parameters": [
+                    {
+                        "name": "action",
+                        "in": "path",
+                        "description": "Trusted Action name (e.g. get_pods, rollout_restart)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Trusted Action name (e.g. get_pods, rollout_restart)"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Describe 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DescribeResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFoundError 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Catalog"
+                ]
+            }
+        },
+        "/{action}/run": {
+            "post": {
+                "description": "Execute a Trusted Action on a target cluster.\n\nReturns 202 Accepted with an execution ID. The execution is dispatched for\nprocessing and can be polled via GetExecution.",
+                "operationId": "CreateExecution",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateExecutionRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "action",
+                        "in": "path",
+                        "description": "Trusted Action name (e.g. get_pods, rollout_restart)",
+                        "schema": {
+                            "type": "string",
+                            "description": "Trusted Action name (e.g. get_pods, rollout_restart)"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "CreateExecution 202 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreateExecutionResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "BadRequestError 400 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BadRequestErrorResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFoundError 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundErrorResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RateLimitedError 429 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RateLimitedErrorResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "InternalError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InternalErrorResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "DispatchError 502 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DispatchErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Executions"
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ActionType": {
+                "type": "string",
+                "description": "Whether the Trusted Action is read-only or mutating",
+                "enum": [
+                    "read",
+                    "write"
+                ]
+            },
+            "ApprovalState": {
+                "type": "string",
+                "description": "Approval lifecycle for an execution",
+                "enum": [
+                    "not_required",
+                    "pending",
+                    "approved",
+                    "rejected"
+                ]
+            },
+            "AuditEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Unique audit entry ID (UUID)",
+                        "format": "uuid"
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "OCM username of caller"
+                    },
+                    "method": {
+                        "$ref": "#/components/schemas/HttpMethod"
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "Full request URI (path + query parameters)"
+                    },
+                    "action": {
+                        "type": "string",
+                        "description": "TA name (populated for POST /run calls; empty otherwise)"
+                    },
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster (populated for POST /run calls; empty otherwise)"
+                    },
+                    "execution_id": {
+                        "type": "string",
+                        "description": "Execution ID. For POST /run: the created ID. For GET /runs/{id}: the\naccessed ID. Empty otherwise."
+                    },
+                    "jira": {
+                        "type": "string",
+                        "description": "Jira ticket (populated for POST /run calls; empty otherwise)"
+                    },
+                    "approval_state": {
+                        "type": "string",
+                        "description": "Approval state at time of POST (populated for POST /run calls; empty\notherwise)"
+                    },
+                    "status_code": {
+                        "type": "integer",
+                        "description": "HTTP response status code"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "description": "When the API call was made (nanosecond precision)",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "method",
+                    "path",
+                    "status_code",
+                    "timestamp",
+                    "username"
+                ]
+            },
+            "AuditListKind": {
+                "type": "string",
+                "enum": [
+                    "AuditList"
+                ]
+            },
+            "BadRequestErrorResponseContent": {
+                "type": "object",
+                "description": "Invalid request",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ErrorKind"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error code"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Human-readable error message"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason"
+                ]
+            },
+            "BooleanString": {
+                "type": "string",
+                "description": "A boolean filter passed as the literal string \"true\" or \"false\"",
+                "enum": [
+                    "true",
+                    "false"
+                ]
+            },
+            "CatalogResponseContent": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrustedActionSummary"
+                        },
+                        "description": "Available Trusted Actions (sorted alphabetically by name)"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of available Trusted Actions"
+                    }
+                },
+                "required": [
+                    "items",
+                    "total"
+                ]
+            },
+            "CreateExecutionRequestContent": {
+                "type": "object",
+                "properties": {
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster identifier"
+                    },
+                    "jira": {
+                        "type": "string",
+                        "pattern": "^[A-Z]+-\\d+$",
+                        "description": "Jira ticket reference; must match PROJECT-NUMBER format\n(e.g. ROSAENG-1234)"
+                    },
+                    "params": {
+                        "$ref": "#/components/schemas/StringMap"
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Bypass write cooldown and max-concurrent limits"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Execute the TA's dry_run_action instead (preview)"
+                    }
+                },
+                "required": [
+                    "jira",
+                    "target_cluster"
+                ]
+            },
+            "CreateExecutionResponseContent": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Execution ID (UUID)",
+                        "format": "uuid"
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "OCM username of caller"
+                    },
+                    "action": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster identifier"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "jira": {
+                        "type": "string",
+                        "description": "Associated Jira ticket"
+                    },
+                    "approval_state": {
+                        "$ref": "#/components/schemas/ApprovalState"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ExecutionStatus"
+                    },
+                    "revision": {
+                        "type": "string",
+                        "description": "Git SHA of TA definition"
+                    },
+                    "params": {
+                        "$ref": "#/components/schemas/StringMap"
+                    },
+                    "manifest_work_name": {
+                        "type": "string",
+                        "description": "Dispatch resource name"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "description": "Whether this was a dry-run execution"
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "description": "Whether safety checks were bypassed"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "description": "When the execution was requested",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "description": "Last time the execution record changed",
+                        "format": "date-time"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "description": "When the reconciler detected both Jobs done",
+                        "format": "date-time"
+                    },
+                    "runner_seconds": {
+                        "type": "integer",
+                        "description": "Runner Job wall-clock time in seconds"
+                    },
+                    "upload_seconds": {
+                        "type": "integer",
+                        "description": "Time from runner completion to uploader completion in seconds"
+                    },
+                    "duration_seconds": {
+                        "type": "integer",
+                        "description": "Total wall-clock time (completed_at - created_at) in seconds"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExecutionLinks"
+                    }
+                },
+                "required": [
+                    "action",
+                    "created_at",
+                    "id",
+                    "status",
+                    "target_cluster",
+                    "updated_at"
+                ]
+            },
+            "DescribeResponseContent": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable description of the action"
+                    },
+                    "authorization": {
+                        "$ref": "#/components/schemas/TrustedActionAuthorization"
+                    },
+                    "write_cooldown_seconds": {
+                        "type": "integer",
+                        "description": "Per-TA write cooldown override in seconds (0 uses global default)"
+                    },
+                    "dry_run_action": {
+                        "type": "string",
+                        "description": "Name of a read TA to execute when dry_run is set"
+                    },
+                    "params": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrustedActionParam"
+                        },
+                        "description": "Full parameter definitions"
+                    }
+                },
+                "required": [
+                    "description",
+                    "name",
+                    "scope",
+                    "type"
+                ]
+            },
+            "DispatchErrorResponseContent": {
+                "type": "object",
+                "description": "Dispatch failed",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ErrorKind"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error code"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Human-readable error message"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason"
+                ]
+            },
+            "ErrorKind": {
+                "type": "string",
+                "enum": [
+                    "Error"
+                ]
+            },
+            "Execution": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Execution ID (UUID)",
+                        "format": "uuid"
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "OCM username of caller"
+                    },
+                    "action": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster identifier"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "jira": {
+                        "type": "string",
+                        "description": "Associated Jira ticket"
+                    },
+                    "approval_state": {
+                        "$ref": "#/components/schemas/ApprovalState"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ExecutionStatus"
+                    },
+                    "revision": {
+                        "type": "string",
+                        "description": "Git SHA of TA definition"
+                    },
+                    "params": {
+                        "$ref": "#/components/schemas/StringMap"
+                    },
+                    "manifest_work_name": {
+                        "type": "string",
+                        "description": "Dispatch resource name"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "description": "Whether this was a dry-run execution"
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "description": "Whether safety checks were bypassed"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "description": "When the execution was requested",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "description": "Last time the execution record changed",
+                        "format": "date-time"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "description": "When the reconciler detected both Jobs done",
+                        "format": "date-time"
+                    },
+                    "runner_seconds": {
+                        "type": "integer",
+                        "description": "Runner Job wall-clock time in seconds"
+                    },
+                    "upload_seconds": {
+                        "type": "integer",
+                        "description": "Time from runner completion to uploader completion in seconds"
+                    },
+                    "duration_seconds": {
+                        "type": "integer",
+                        "description": "Total wall-clock time (completed_at - created_at) in seconds"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExecutionLinks"
+                    }
+                },
+                "required": [
+                    "action",
+                    "created_at",
+                    "id",
+                    "status",
+                    "target_cluster",
+                    "updated_at"
+                ]
+            },
+            "ExecutionLinks": {
+                "type": "object",
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/HALLink"
+                    },
+                    "output": {
+                        "$ref": "#/components/schemas/HALLink"
+                    }
+                },
+                "required": [
+                    "self"
+                ]
+            },
+            "ExecutionOutputLinks": {
+                "type": "object",
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/HALLink"
+                    },
+                    "execution": {
+                        "$ref": "#/components/schemas/HALLink"
+                    }
+                },
+                "required": [
+                    "execution",
+                    "self"
+                ]
+            },
+            "ExecutionStatus": {
+                "type": "string",
+                "description": "Lifecycle state of a Trusted Action execution",
+                "enum": [
+                    "pending",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "timed_out"
+                ]
+            },
+            "GetExecutionOutputResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Execution message/logs"
+                    },
+                    "resources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/KubeObject"
+                        },
+                        "description": "Kube objects list"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExecutionOutputLinks"
+                    }
+                },
+                "required": [
+                    "message",
+                    "resources"
+                ]
+            },
+            "GetExecutionResponseContent": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Execution ID (UUID)",
+                        "format": "uuid"
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "OCM username of caller"
+                    },
+                    "action": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "target_cluster": {
+                        "type": "string",
+                        "description": "Target cluster identifier"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "jira": {
+                        "type": "string",
+                        "description": "Associated Jira ticket"
+                    },
+                    "approval_state": {
+                        "$ref": "#/components/schemas/ApprovalState"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ExecutionStatus"
+                    },
+                    "revision": {
+                        "type": "string",
+                        "description": "Git SHA of TA definition"
+                    },
+                    "params": {
+                        "$ref": "#/components/schemas/StringMap"
+                    },
+                    "manifest_work_name": {
+                        "type": "string",
+                        "description": "Dispatch resource name"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "description": "Whether this was a dry-run execution"
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "description": "Whether safety checks were bypassed"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "description": "When the execution was requested",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "description": "Last time the execution record changed",
+                        "format": "date-time"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "description": "When the reconciler detected both Jobs done",
+                        "format": "date-time"
+                    },
+                    "runner_seconds": {
+                        "type": "integer",
+                        "description": "Runner Job wall-clock time in seconds"
+                    },
+                    "upload_seconds": {
+                        "type": "integer",
+                        "description": "Time from runner completion to uploader completion in seconds"
+                    },
+                    "duration_seconds": {
+                        "type": "integer",
+                        "description": "Total wall-clock time (completed_at - created_at) in seconds"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExecutionLinks"
+                    }
+                },
+                "required": [
+                    "action",
+                    "created_at",
+                    "id",
+                    "status",
+                    "target_cluster",
+                    "updated_at"
+                ]
+            },
+            "HALLink": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "description": "Link target (URI)",
+                        "format": "uri"
+                    },
+                    "templated": {
+                        "type": "boolean"
+                    },
+                    "method": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "href",
+                    "method"
+                ]
+            },
+            "HttpMethod": {
+                "type": "string",
+                "enum": [
+                    "GET",
+                    "POST"
+                ]
+            },
+            "InternalErrorResponseContent": {
+                "type": "object",
+                "description": "Internal server error",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ErrorKind"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error code"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Human-readable error message"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason"
+                ]
+            },
+            "KubeObject": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "An arbitrary Kubernetes object"
+            },
+            "ListAuditEntriesResponseContent": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/AuditListKind"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditEntry"
+                        },
+                        "description": "Audit log entries (sorted by timestamp descending)"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of matching audit entries"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Max results per page"
+                    },
+                    "has_more": {
+                        "type": "boolean",
+                        "description": "Whether more results are available"
+                    }
+                },
+                "required": [
+                    "has_more",
+                    "items",
+                    "kind",
+                    "limit",
+                    "page",
+                    "total"
+                ]
+            },
+            "ListExecutionsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Execution"
+                        }
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of matching executions"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Max results per page"
+                    },
+                    "has_more": {
+                        "type": "boolean",
+                        "description": "Whether more results are available"
+                    }
+                },
+                "required": [
+                    "has_more",
+                    "items",
+                    "limit",
+                    "page",
+                    "total"
+                ]
+            },
+            "NotFoundErrorResponseContent": {
+                "type": "object",
+                "description": "The requested Trusted Action, execution, or output was not found, or audit\nlogging is not enabled",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ErrorKind"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error code"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Human-readable error message"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason"
+                ]
+            },
+            "RateLimitedErrorResponseContent": {
+                "type": "object",
+                "description": "Rate limited (write cooldown or max concurrent)",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ErrorKind"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error code"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Human-readable error message"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason"
+                ]
+            },
+            "Scope": {
+                "type": "string",
+                "description": "Where the Trusted Action executes (Kubernetes API or AWS API)",
+                "enum": [
+                    "kube-api",
+                    "aws-api"
+                ]
+            },
+            "StringMap": {
+                "type": "object",
+                "additionalProperties": {
+                    "type": "string"
+                }
+            },
+            "TrustedActionAuthorization": {
+                "type": "object",
+                "description": "Authorization policy for a Trusted Action. The approval field is \"none\"\n(no approval needed) or a structured object defining approval requirements.",
+                "properties": {
+                    "approval": {
+                        "type": "string",
+                        "description": "Approval policy: \"none\" or structured approval requirements"
+                    }
+                }
+            },
+            "TrustedActionParam": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Parameter name"
+                    },
+                    "required": {
+                        "type": "boolean",
+                        "description": "Whether the parameter is required"
+                    },
+                    "default": {
+                        "type": "string",
+                        "description": "Default value (empty string if none)"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable parameter description"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "TrustedActionSummary": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Trusted Action name"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/Scope"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActionType"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable description of the action"
+                    }
+                },
+                "required": [
+                    "description",
+                    "name",
+                    "scope",
+                    "type"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "smithy.api.httpBearerAuth": {
+                "type": "http",
+                "description": "HTTP Bearer authentication",
+                "scheme": "Bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "security": [
+        {
+            "smithy.api.httpBearerAuth": []
+        }
+    ]
+}

@@ -43,6 +43,9 @@ Thumbs.db
 # Bundled OpenAPI spec (generated artifact)
 api-spec.yaml
 
+# Smithy build output (the generated OpenAPI is copied to smithy/openapi/ and committed)
+/smithy/build/
+
 # Generated artifacts from integration tests
 integration/.kind-kubeconfig
 
