@@ -7,7 +7,7 @@ This directory is a **grounding**: a cited, source-derived record of what exists
 | Pinned commit | `ce31f08ab89ec2079949af6c229cd1490859af54` (`main` of `openshift-online/rosa-boundary`, 2026-12-17) |
 | Replaces | The grounding pinned to `509078b` (2026-11-08), recorded in `geowa4/rosa-boundary` issues #1–#17, all closed on 2026-12-13 |
 | Vocabulary | Aligned with [`docs/architecture/domain-taxonomy.md`](../architecture/domain-taxonomy.md); each domain file checks that page's claims against source |
-| Citations | 5,475 `path:Lx-Ly` citations across the eight domain files; all resolve to an existing file and in-range lines (`python3 docs/grounding/check_citations.py`) |
+| Citations | 5,463 `path:Lx-Ly` citations across the eight domain files; all resolve to an existing file and in-range lines (`python3 docs/grounding/check_citations.py`) |
 
 Nothing here asserts live state. Staging and production values appear only as what a workspace definition sets. No test suite, Terraform plan or AWS call was run to produce it; tests were read as evidence of intended behaviour.
 
@@ -37,8 +37,8 @@ Every file has the same fourteen sections in the same order: scope; vocabulary; 
 | [04-runtime-credentials.md](04-runtime-credentials.md) | Image, entrypoint, task definition, ECS Exec join, OCM and Backplane credentials, uploads, published content, Bedrock | `RT` | 31 | 27 | 12 |
 | [05-audit-observability.md](05-audit-observability.md) | Log groups, audit bucket, task escrow, close evidence and receipts, the `audit` CLI, metrics, attribution matrix | `AU` | 36 | 26 | 10 |
 | [06-trusted-actions.md](06-trusted-actions.md) | Trusted Actions server, API, authentication, authorization, catalog, execution, store, audit, `rta` client | `TA` | 29 | 23 | 10 |
-| [07-boundary-infrastructure.md](07-boundary-infrastructure.md) | Inventory of `deploy/account`, `deploy/network`, `deploy/regional`, modules, HCP workspaces, pipelines | `IN` | 30 | 15 | 14 |
-| [08-trusted-actions-infrastructure.md](08-trusted-actions-infrastructure.md) | Inventory of the Trusted Actions Terraform roots, workspaces, pipelines, and the monorepo boundary | `TI` | 34 | 17 | 15 |
+| [07-boundary-infrastructure.md](07-boundary-infrastructure.md) | Inventory of `deploy/account`, `deploy/network`, `deploy/regional`, modules, HCP workspaces, pipelines | `IN` | 30 | 15 | 13 |
+| [08-trusted-actions-infrastructure.md](08-trusted-actions-infrastructure.md) | Inventory of the Trusted Actions Terraform roots, workspaces, pipelines, and the monorepo boundary | `TI` | 34 | 17 | 14 |
 
 Assertions are `A-<prefix>-n`, failure modes `F-<prefix>-n`, open questions `Q-<prefix>-n`. Old question IDs (`OQ-…`) appear only in section 13 of each file.
 
@@ -118,7 +118,7 @@ These were checked across files while assembling the grounding.
 - **Investigation store.** `lambda/create-investigation/investigation_store.py` is a symlink to `lambda/common/investigation_store.py`; there is one module, used by both creators.
 - **`close_status` and S3.** `handle_close_action` builds its clients without S3 (`lambda/create-investigation/handler.py:L373`), and `dispatch` adds the S3 client itself (`lambda/create-investigation/close_requests.py:L876`). The concern raised from file 01 does not hold.
 - **Person keys.** IAM compares the ABAC tag (default `uuid`); the CLI and the close service compare `sub`; handover treats a match on either as the same creator. Source never states that the two identify the same person one-to-one (Q-ID-2, Q-PR-6).
-- **Trusted Actions hostname.** Each Boundary regional workspace is given its own environment's Trusted Actions hostname, checked by a contract test over the Terraform source (`internal/cmd/hcp_rta_endpoint_contract_test.go`). This settles Q-IN-5 and Q-TI-1, which were open at the previous pin.
+- **Trusted Actions hostname.** Each Boundary regional workspace is given its own environment's Trusted Actions hostname, checked by a contract test over the Terraform source (`internal/cmd/hcp_rta_endpoint_contract_test.go`).
 - **Shared ground between the components.** Separate Terraform roots and state, but: VPC and subnet IDs are literals in the Trusted Actions workspaces; the ECR registry replication rule lives in Boundary's account root; Trusted Actions plan and apply role groups are declared in Boundary's `hcp-terraform/aws-creds`. → 07, 08
 
 ## Maintainer statements that source has since overtaken
@@ -144,7 +144,7 @@ Section 13 of each file gives a status and a citation for every old ID. In outli
 
 ## Open questions
 
-Eighty-six questions are listed in section 14 of the domain files. Two are marked resolved at this pin (Q-IN-5, Q-TI-1) and one partly (Q-TI-10). The rest fall into three kinds:
+Eighty-four questions are listed in section 14 of the domain files. They fall into three kinds:
 
 - **Needs a live observation**, in a personal dev environment and never staging or production: real IAM evaluation of the reaper's `StopTask` conditions (Q-TD-5), finalization inside the 300 s budget (Q-TD-6), effective ephemeral storage of launched tasks (Q-PR-1), transcript stream naming and stdin capture (Q-AU-1, Q-AU-6, Q-RT-2), bucket-level Object Lock (Q-AU-2), identity in Bedrock logs (Q-AU-3).
 - **Lives outside the repository:** identity-provider claims and lifetimes (Q-ID-1, Q-ID-3), CloudTrail and the audit-reader role (Q-ID-4, Q-ID-9, Q-AU-4, Q-AU-5), the organization SCP (Q-RT-7), private HCP modules that hold branch bindings and apply roles (Q-IN-1, Q-IN-2, Q-TI-6, Q-TI-7), Backplane and AMS behaviour (Q-TA-1, Q-TA-3, Q-TA-4).
@@ -154,5 +154,5 @@ Eighty-six questions are listed in section 14 of the domain files. Two are marke
 
 - Rank evidence as source and tests, then `[maintainer-stated]`, then docs. Do not model an `UNVERIFIED` claim as a fact.
 - Section 2 (vocabulary) and section 4 (entities and identifiers) are the candidate terms and keys. Section 5 gives the state machines. Section 8 is the checklist for constraints, and its enforcement class says how strong each one is. Section 9 lists the observables a verifier can look for.
-- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists. To re-pin: shift citations whose cited lines are unchanged using the diff hunks, re-read those whose cited lines changed, amend the affected rows, and update the pin in each header. Two traps met in the last re-pin: a citation to a symlinked path follows the link target's diff, and a file with repeated blocks can align a shifted citation onto the wrong block.
+- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists. To re-pin: shift citations whose cited lines are unchanged using the diff hunks, re-read those whose cited lines changed, amend the affected rows, and update the pin in each header. Two traps: a citation to a symlinked path follows the link target's diff, and a file with repeated blocks can align a shifted citation onto the wrong block.
 - The files overlap on purpose at junctions (for example the handover stop, the escrow upload, the close records). Where two files describe the same junction, the file that owns the topic in its scope section is the reference.
