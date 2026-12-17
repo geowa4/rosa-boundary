@@ -4,10 +4,11 @@ This directory is a **grounding**: a cited, source-derived record of what exists
 
 | | |
 |---|---|
-| Pinned commit | `d0263eb67f107f28016ef665ccc272668146f527` (`main` of `openshift-online/rosa-boundary`, 2026-12-13) |
+| Pinned commit | `ce31f08ab89ec2079949af6c229cd1490859af54` (`main` of `openshift-online/rosa-boundary`, 2026-12-17) |
+| Previous pin | `d0263eb67f107f28016ef665ccc272668146f527` (2026-12-13). Section 15 of each domain file lists what changed between the two; a summary is under "Changes since the previous pin" below |
 | Replaces | The grounding pinned to `509078b` (2026-11-08), recorded in `geowa4/rosa-boundary` issues #1–#17, all closed on 2026-12-13 |
 | Vocabulary | Aligned with [`docs/architecture/domain-taxonomy.md`](../architecture/domain-taxonomy.md); each domain file checks that page's claims against source |
-| Citations | 4,683 `path:Lx-Ly` citations across the eight domain files; all resolve to an existing file and in-range lines (`python3 docs/grounding/check_citations.py`) |
+| Citations | 5,475 `path:Lx-Ly` citations across the eight domain files; all resolve to an existing file and in-range lines (`python3 docs/grounding/check_citations.py`) |
 
 Nothing here asserts live state. Staging and production values appear only as what a workspace definition sets. No test suite, Terraform plan or AWS call was run to produce it; tests were read as evidence of intended behaviour.
 
@@ -27,18 +28,18 @@ Nothing here asserts live state. Staging and production values appear only as wh
 
 ## Domain files
 
-Every file has the same fourteen sections in the same order: scope; vocabulary; actors and principals; entities and identifiers; states and transitions; data-flow traces; resource lifecycle; junction assertions; artifacts and evidence; failure modes and partial states; configuration conditionals; drift; disposition of previous open questions; open questions.
+Every file has the same fourteen sections in the same order, followed by a fifteenth that records changes since the previous pin: scope; vocabulary; actors and principals; entities and identifiers; states and transitions; data-flow traces; resource lifecycle; junction assertions; artifacts and evidence; failure modes and partial states; configuration conditionals; drift; disposition of previous open questions; open questions.
 
 | File | Domain | ID prefix | Assertions | Failure modes | Open questions |
 |---|---|---|---|---|---|
-| [01-identity.md](01-identity.md) | External OIDC IdP as source sees it, CLI login and profiles, STS role assumptions, Lambda token validation, human-assumed IAM roles | `ID` | 28 | 20 | 9 |
-| [02-provisioning.md](02-provisioning.md) | What an investigation and a session are, the create-investigation Lambda, admission, handover, listing, PagerDuty intake | `PR` | 32 | 24 | 8 |
-| [03-teardown-closure.md](03-teardown-closure.md) | Session stop, task reaper, close requests, the finalizer, verified closure | `TD` | 34 | 26 | 7 |
-| [04-runtime-credentials.md](04-runtime-credentials.md) | Image, entrypoint, task definition, ECS Exec join, OCM and Backplane credentials, uploads, published content, Bedrock | `RT` | 26 | 23 | 9 |
-| [05-audit-observability.md](05-audit-observability.md) | Log groups, audit bucket, task escrow, close evidence and receipts, the `audit` CLI, metrics, attribution matrix | `AU` | 29 | 22 | 8 |
-| [06-trusted-actions.md](06-trusted-actions.md) | Trusted Actions server, API, authentication, authorization, catalog, execution, store, audit, `rta` client | `TA` | 25 | 17 | 8 |
-| [07-boundary-infrastructure.md](07-boundary-infrastructure.md) | Inventory of `deploy/account`, `deploy/network`, `deploy/regional`, modules, HCP workspaces, pipelines | `IN` | 24 | 11 | 10 |
-| [08-trusted-actions-infrastructure.md](08-trusted-actions-infrastructure.md) | Inventory of the Trusted Actions Terraform roots, workspaces, pipelines, and the monorepo boundary | `TI` | 29 | 14 | 11 |
+| [01-identity.md](01-identity.md) | External OIDC IdP as source sees it, CLI login and profiles, STS role assumptions, Lambda token validation, human-assumed IAM roles | `ID` | 32 | 23 | 10 |
+| [02-provisioning.md](02-provisioning.md) | What an investigation and a session are, the create-investigation Lambda, admission, handover, listing, PagerDuty intake | `PR` | 36 | 26 | 8 |
+| [03-teardown-closure.md](03-teardown-closure.md) | Session stop, task reaper, close requests, the finalizer, verified closure | `TD` | 38 | 29 | 7 |
+| [04-runtime-credentials.md](04-runtime-credentials.md) | Image, entrypoint, task definition, ECS Exec join, OCM and Backplane credentials, uploads, published content, Bedrock | `RT` | 31 | 27 | 12 |
+| [05-audit-observability.md](05-audit-observability.md) | Log groups, audit bucket, task escrow, close evidence and receipts, the `audit` CLI, metrics, attribution matrix | `AU` | 36 | 26 | 10 |
+| [06-trusted-actions.md](06-trusted-actions.md) | Trusted Actions server, API, authentication, authorization, catalog, execution, store, audit, `rta` client | `TA` | 29 | 23 | 10 |
+| [07-boundary-infrastructure.md](07-boundary-infrastructure.md) | Inventory of `deploy/account`, `deploy/network`, `deploy/regional`, modules, HCP workspaces, pipelines | `IN` | 30 | 15 | 14 |
+| [08-trusted-actions-infrastructure.md](08-trusted-actions-infrastructure.md) | Inventory of the Trusted Actions Terraform roots, workspaces, pipelines, and the monorepo boundary | `TI` | 34 | 17 | 15 |
 
 Assertions are `A-<prefix>-n`, failure modes `F-<prefix>-n`, open questions `Q-<prefix>-n`. Old question IDs (`OQ-…`) appear only in section 13 of each file.
 
@@ -51,7 +52,7 @@ The terms below follow the domain taxonomy page. The notes say where source diff
 | Target cluster | The ROSA cluster under investigation (`cluster_id`). Not the ECS cluster that hosts tasks. | | 02 |
 | Investigation | The unit identified by `(cluster_id, investigation_id)`; its workspace is an EFS access point plus the directory behind it. | There is no database. The investigation store is EFS `DescribeAccessPoints`/`CreateAccessPoint` plus an S3 listing of close records. | 02 |
 | Session | One Fargate task launched for one investigation; the session ID is the ECS task ID or ARN. | The CLI says *session*; the Lambda contract and resource tags still say *task*. | 02 |
-| Shell | One ECS Exec connection to a running task. AWS calls it a session; its ID is not a Boundary session ID. | Each OCM transfer, clear, Backplane login and upload is also its own ECS Exec connection. | 04, 05 |
+| Shell | One ECS Exec connection to a running task. AWS calls it a session; its ID is not a Boundary session ID. | Each OCM transfer, clear, Backplane login, upload and `session exec` command is also its own ECS Exec connection. The taxonomy page defines a shell as interactive only. | 04, 05 |
 | Caller, investigation creator, session creator, close requester | Four distinct roles a person can hold. | Creator tags on the access point are fixed at creation. Creating an investigation or session confers no close authority. | 01, 03 |
 | Lifecycle state | Session `ACTIVE`/`IDLE`/`CLOSED`; investigation `IDLE`/`ACTIVE`/`PENDING_CLOSURE`/`CLOSED`. | These upper-case names exist only in docs. Source observes `active`, `idle` or `unknown` and stores close-request and close-status records. | 03 |
 | Close request, auto-close intent, stop scope | Control records that ask for closure. | Written by the create-investigation Lambda under `_boundary-close/requests/` and `intents/`. | 03 |
@@ -73,6 +74,7 @@ Each step names the file that traces it.
 8. **Launch.** The Lambda registers a per-launch task definition derived from the base family, runs the Fargate task with creator, investigation and `deadline` tags, and removes the definition if the launch is abandoned. → 02
 9. **Boot.** The entrypoint runs as root, fails closed unless the two credential paths are separate non-NFS mounts, seeds defaults, traps signals and drops to `sre` for the workload. → 04
 10. **Second role assumption and join.** `AssumeRoleWithWebIdentity` into the SRE role for 3600 s. IAM allows `ecs:ExecuteCommand` only where the task's ABAC tag equals the principal's. The CLI additionally requires the token `sub` to equal the task's `oidc_sub` before `session join`. → 01, 04
+    `session exec` runs one command over the same API as `runuser -u sre -- bash -c …`. It has no CLI-side creator or open-investigation check, so the IAM tag condition is its only per-person gate, and it does not return the remote exit status. → 04
 11. **In-session credentials.** An OCM access token crosses over its own ECS Exec connection into a task-scoped volume; the refresh token stays in CLI memory. Backplane login runs inside the container. All in-container AWS calls use one shared task role. → 04
 12. **Stop.** The creator stops the task under ABAC; another operator's stop goes through the Lambda `close_session` action; the task reaper stops tasks past their `deadline` once shells are confirmed absent, and at a hard eight-hour age regardless. On SIGTERM the container makes one bounded, unverified escrow upload. → 03, 04, 05
 13. **Close.** `investigation close` records a request and does nothing else. The finalizer (the reap-investigations Lambda) seals the access point, observes that tasks and shells are gone across a quiet interval, copies the workspace to a fresh S3 prefix, compares it, re-checks, then deletes the access point and task definitions and publishes a receipt. Stale and auto-close routes use the same pipeline. → 03, 05
@@ -117,8 +119,26 @@ These were checked across files while assembling the grounding.
 - **Investigation store.** `lambda/create-investigation/investigation_store.py` is a symlink to `lambda/common/investigation_store.py`; there is one module, used by both creators.
 - **`close_status` and S3.** `handle_close_action` builds its clients without S3 (`lambda/create-investigation/handler.py:L373`), and `dispatch` adds the S3 client itself (`lambda/create-investigation/close_requests.py:L876`). The concern raised from file 01 does not hold.
 - **Person keys.** IAM compares the ABAC tag (default `uuid`); the CLI and the close service compare `sub`; handover treats a match on either as the same creator. Source never states that the two identify the same person one-to-one (Q-ID-2, Q-PR-6).
-- **Trusted Actions hostname.** Every Boundary regional workspace, production included, is given the stage Trusted Actions hostname (Q-IN-5, Q-TI-1).
+- **Trusted Actions hostname.** Each Boundary regional workspace is given its own environment's Trusted Actions hostname, checked by a contract test over the Terraform source (`internal/cmd/hcp_rta_endpoint_contract_test.go`). This settles Q-IN-5 and Q-TI-1, which were open at the previous pin.
 - **Shared ground between the components.** Separate Terraform roots and state, but: VPC and subnet IDs are literals in the Trusted Actions workspaces; the ECR registry replication rule lives in Boundary's account root; Trusted Actions plan and apply role groups are declared in Boundary's `hcp-terraform/aws-creds`. → 07, 08
+
+## Changes since the previous pin
+
+Eighty-three commits lie between `d0263eb` and `ce31f08`. Citations whose cited lines were unchanged were shifted mechanically; the 319 whose cited lines changed were re-read and their rows amended. Section 15 of each domain file maps each source change to the rows it touched. The changes that matter most for an ontology:
+
+| Change | Effect on the grounding | Detail |
+|---|---|---|
+| New `session exec` command | A second kind of shell: one command, no CLI-side creator or open-investigation check, remote exit status not returned, no Boundary record of the command or the person | 01, 04, 05 |
+| Shared Powertools telemetry for all five Python Lambdas | Log lines no longer carry username, `sub`, ABAC value, groups or exception text; the create path's `Token validated` line is now a constant. `ActorUsername` survives only on two events and `ActorUUID` only on one metric document | 02, 03, 05 |
+| Reaper error handling | Both reapers replace any escaping exception with a fixed `RuntimeError`; the invocation still fails but the cause is not propagated | 03 |
+| PagerDuty Lambdas | Intake uses partial batch failures; the creator validates requests by JSON schema | 02 |
+| CLI file handling | Token cache and profile files are opened without following links; `config init --environment` accepts aliases | 01 |
+| Boundary workspaces | Twelve of thirteen now declare auto-apply, including all four regional workspaces. The previous assertion of a human apply gate on regional workspaces (A-IN-22) is marked removed | 07 |
+| Monitoring account | A new credentials root and workspace exist; no reader of metrics or logs is defined by it | 05, 07 |
+| CLI release | A `VERSION` bump on `main` now tags and releases CLI binaries using the repository token only | 07 |
+| Trusted Actions Secret reads | A per-action fixed Secret grant; an empty namespace allowlist no longer permits Secret reads | 06 |
+| Trusted Actions `rta execution tail` | Client-side polling of existing read endpoints; no new route | 06 |
+| Trusted Actions deployment | Six workspaces; all four regional definitions select Aurora and Fargate; configuration moved to its own bucket; production still sets no `container_image` | 06, 08 |
 
 ## Maintainer statements that source has since overtaken
 
@@ -143,15 +163,15 @@ Section 13 of each file gives a status and a citation for every old ID. In outli
 
 ## Open questions
 
-Seventy new questions are listed in section 14 of the domain files. They fall into three kinds:
+Eighty-six questions are listed in section 14 of the domain files. Two are marked resolved at this pin (Q-IN-5, Q-TI-1) and one partly (Q-TI-10). The rest fall into three kinds:
 
 - **Needs a live observation**, in a personal dev environment and never staging or production: real IAM evaluation of the reaper's `StopTask` conditions (Q-TD-5), finalization inside the 300 s budget (Q-TD-6), effective ephemeral storage of launched tasks (Q-PR-1), transcript stream naming and stdin capture (Q-AU-1, Q-AU-6, Q-RT-2), bucket-level Object Lock (Q-AU-2), identity in Bedrock logs (Q-AU-3).
 - **Lives outside the repository:** identity-provider claims and lifetimes (Q-ID-1, Q-ID-3), CloudTrail and the audit-reader role (Q-ID-4, Q-ID-9, Q-AU-4, Q-AU-5), the organization SCP (Q-RT-7), private HCP modules that hold branch bindings and apply roles (Q-IN-1, Q-IN-2, Q-TI-6, Q-TI-7), Backplane and AMS behaviour (Q-TA-1, Q-TA-3, Q-TA-4).
-- **Source-internal inconsistency or intent:** post-launch exception handling (Q-PR-2), residual grants with no caller (Q-PR-5, Q-TD-4, Q-TI-5), no reclaim path for directories retained after an explicit close (Q-TD-3), the unreachable branches of `authorize_close` from `request_close` (Q-ID-6), the unconditional `KUBE_PROXY_PORT` (Q-RT-4), the missing creator check on OCM credential commands (Q-RT-9), and the shared Trusted Actions hostname (Q-IN-5).
+- **Source-internal inconsistency or intent:** post-launch exception handling (Q-PR-2), residual grants with no caller (Q-PR-5, Q-TD-4, Q-TI-5), no reclaim path for directories retained after an explicit close (Q-TD-3), the unreachable branches of `authorize_close` from `request_close` (Q-ID-6), the unconditional `KUBE_PROXY_PORT` (Q-RT-4), the missing creator check on OCM credential commands (Q-RT-9), and the missing admission check on `session exec` (Q-RT-10, Q-ID-10).
 
 ## Using and extending the grounding
 
 - Rank evidence as source and tests, then `[maintainer-stated]`, then docs. Do not model an `UNVERIFIED` claim as a fact.
 - Section 2 (vocabulary) and section 4 (entities and identifiers) are the candidate terms and keys. Section 5 gives the state machines. Section 8 is the checklist for constraints, and its enforcement class says how strong each one is. Section 9 lists the observables a verifier can look for.
-- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists; changed files still need their cited ranges re-read and the affected rows amended, then the pin updated in each header.
+- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists. To re-pin: shift citations whose cited lines are unchanged using the diff hunks, re-read those whose cited lines changed, amend the affected rows, add a row to section 15, and update the pin in each header. Two traps met in the last re-pin: a citation to a symlinked path follows the link target's diff, and a file with repeated blocks can align a shifted citation onto the wrong block.
 - The files overlap on purpose at junctions (for example the handover stop, the escrow upload, the close records). Where two files describe the same junction, the file that owns the topic in its scope section is the reference.
