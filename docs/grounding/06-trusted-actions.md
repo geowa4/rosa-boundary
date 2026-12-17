@@ -2,7 +2,6 @@
 
 - **Pinned commit:** `ce31f08ab89ec2079949af6c229cd1490859af54` (`main`) = working tree
 - **Date:** 2026-12-17
-- Re-pinned from d0263eb; see section 15
 - **Sources read:** `components/trusted-actions/` — `cmd/{server,rta,action-cli,test-client,db-bootstrap-orchestrator}`, `internal/{actions,audit,auth,authorization,awsapi,backplane,catalog,config,executor,handlers,metrics,middleware,models,ocm,rta,store,timefilter,worker}`, `openapi/`, `README.md`, `docs/adding-a-trusted-action.md`, `.agents/skills/add-trusted-action/SKILL.md`, `config/config.yaml`, `.env.example`, `Containerfile`, `ARCHITECTURE.md`, `docs/rta-script.md`, `terraform/regional/{ecs,iam,alb,rds,audit_logs,cloudwatch,s3,security_groups,bootstrap,route53-private,acm}.tf`, `terraform/global/{iam,secrets,variables}.tf`; repo root `deploy/regional/{ecs,variables}.tf`, `deploy/regional/tests/rta-server.tftest.hcl`, `Containerfile`, `hcp-terraform/rosa-trusted-actions/main.tf`, `hcp-terraform/rosa-boundary/main.tf`, `.tekton/rosa-trusted-actions-lambda-push.yaml`, `docs/architecture/domain-taxonomy.md`. Old grounding `old/11-ta1.md`, `old/12-ta2.md`, `old/13-ta3.md`, `old/00-parent.md` used only as an open-question checklist.
 
 Abbreviation used in prose only (never in citations): **TA** = Trusted Actions.
@@ -435,21 +434,3 @@ Other drift:
 | Q-TA-8 | Is the retention of execution outputs (which can contain allow-listed Secret data and pod logs) in the database intended to be unbounded (`components/trusted-actions/internal/store/postgres.go:L212-L227`)? | Maintainer decision |
 | Q-TA-9 | `rta execution tail` documents itself as best-effort because `GET /runs` pages by offset (`components/trusted-actions/internal/rta/tail.go:L174-L178`). Is a server-side cursor or event feed planned, or is best-effort the accepted contract? | Maintainer decision |
 | Q-TA-10 | Do the deployed server images include the fixed Secret read grant? The staging test README notes that older images still deny `get-pull-secret-email` at the shared allowlist (`components/trusted-actions/tests/staging/README.md:L174-L177`); the Git-managed `app_config` keeps `allowed_secrets: []` (`hcp-terraform/rosa-trusted-actions/main.tf:L291`) | Live state: deployed image digest per environment (not asserted here) |
-
-## 15. Changes since d0263eb
-
-| What changed in source | Commit / PR | Rows amended or added |
-|---|---|---|
-| Per-action fixed Secret read grant: `ActionDefinition.FixedSecretRead`, `fixedSecretReadRBAC`, `authorization.Request.FixedSecretRead`; `NewKubeScope` takes the catalog; one catalog instance shared by executor and handler; `get-pull-secret-email` granted `openshift-config/pull-secret` | 9bbb57f (#1010) | §2 Action (definition), new vocabulary rows (Fixed Secret read grant, Shared Secret allowlist); §5 audit decision note; §6.1 step 11; §6.4 steps 2–3; A-TA-26; F-TA-18; OQ-TA-6; Q-TA-10 |
-| Authorizer no longer returns early in "permissive mode": an empty namespace allowlist skips only the namespace checks; `secrets` targets always need namespace + name and a grant or allowlist entry | 9bbb57f (#1010) | §6.4 step 2; A-TA-9 (amended), A-TA-10 (cite), A-TA-27; F-TA-19; §11 `ROSA_TA_ALLOWED_NAMESPACES` row; OQ-TA-5; D-11, D-12 |
-| Executor re-derives the target for every `FixedTargetAction`, even when the request supplies one | 9bbb57f (#1010) | §6.3 step 6; A-TA-28 |
-| New `rta execution tail` (client-side polling of existing GET endpoints); `parseSince` moved from the handler to shared `internal/timefilter.ParseSince`; no OpenAPI or server route change | 522f555 (#941) | §2 Tail; §6.6 `GET /runs` row; §6.7 steps 3 and 7; A-TA-29; §9 tail output row; F-TA-21, F-TA-22, F-TA-23; §11 tail flags row; drift "matches" note for README; Q-TA-9 |
-| `logs` action returns the `StreamLogs` error without re-wrapping | b6a0a41 (#956) | F-TA-20 |
-| Config file moved to a dedicated regional config bucket (Object Lock off); regional task role gains `s3:GetObject` on that one object; old object forgotten, not destroyed | 0846107 (#979), 2815204 (#981) | §9 Config file row; A-TA-16 and OQ-TA-9 cites (`iam.tf` ranges) |
-| CloudWatch log group retention is now `var.cloudwatch_log_retention_days` (default 30) | 730dc21 (#999) | §7 audit record log line; §9 execution audit record and request log rows; §11 new row |
-| Production regional workspace definitions set `enable_aurora = "true"`; all regional definitions set `db_bootstrap_enabled = "false"` | 99f6b00 (#912), 457ad11 (#992), 61a3aaf (#985), 26e4047 (#1017) | §6.9 step 1; §11 staging row and new production row; D-1 (narrowed); D-13; OQ-TA-10 |
-| Boundary workspace definition carries one `rta_server_url` per environment; contract test added | e02132a (#988) | §6.8 step 2; §11 Boundary `rta_server_url` row |
-| Boundary image `rta` builder: base-image digest only; stage layout unchanged (copies all of `internal/`, hence `timefilter`) | digest updates; a46ac62 (#1029) for the CI trigger | §6.8 step 1 |
-| Bootstrap lock comment condensed; behaviour unchanged | 66bb867 (#978) | none (cites re-checked) |
-| Renovate holds TA on `golang-jwt/jwt/v4` | 551649a (#1036) | Q-TA-1 (note) |
-| Line shifts only: `api.go` (imports), `cmd/server/main.go`, `cmd/action-cli/main.go`, `catalog.go`, `executor.go`, `kube.go` | — | flagged cites in §2, §4, §5, §6.3, §6.6, §12, §13 |

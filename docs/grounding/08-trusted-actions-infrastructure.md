@@ -2,7 +2,6 @@
 
 - **Pinned commit:** `ce31f08ab89ec2079949af6c229cd1490859af54` (`main`) = the working tree.
 - **Date:** 2026-12-17.
-- Re-pinned from d0263eb; see section 15.
 - **Sources read (in full unless noted):**
   - `components/trusted-actions/terraform/global/` (all 8 files) and `components/trusted-actions/terraform/regional/` (all 21 `.tf`/`.tfvars` files, `templates/userdata.sh.tpl`, `tests/*.tftest.hcl`).
   - `hcp-terraform/rosa-trusted-actions/{main.tf,variables.tf,terraform.auto.tfvars,OWNERS}`; `hcp-terraform/aws-creds/rosa-boundary-{stage,prod}/main.tf` and the stage `terraform.auto.tfvars`; the `rta_server_url` parts of `hcp-terraform/rosa-boundary/main.tf`.
@@ -634,23 +633,3 @@ Cross-effects (amended at ce31f08): a change limited to `components/trusted-acti
 | Q-TI-13 | Is the 30-day default log retention intended for prod us-west-2, when prod us-east-1 is set to 90 days "to keep … existing 90-day retention"? | Only the east entry sets `cloudwatch_log_retention_days` (`hcp-terraform/rosa-trusted-actions/main.tf:L927-L930`; none between `hcp-terraform/rosa-trusted-actions/main.tf:L1215-L1225`). Whether west is a new deployment with no existing log group is live state. |
 | Q-TI-14 | What happens to the earlier config object left in each application/audit bucket, and does anything still read it? In prod that bucket has COMPLIANCE retention. | The `removed` block only forgets it (`components/trusted-actions/terraform/regional/ecs.tf:L90-L98`); no reader, lifecycle rule for the `config/` prefix or cleanup is declared (`components/trusted-actions/terraform/regional/s3.tf:L136-L165`). |
 | Q-TI-15 | Was the #912 "prepare production PostgreSQL cutover" applied, and was SQLite data carried over? The deployment guide states that enabling Aurora is not a data migration. | Applies and data are live state; source declares no migration (`components/trusted-actions/docs/deployment.md:L265-L267`, F-TI-7). |
-
----
-
-## 15. Changes since d0263eb
-
-83 commits lie between `d0263eb` and `ce31f08`. Rows list only what changed in this domain's sources. "Amended" means the row's claim changed; citation-only line shifts are not listed.
-
-| What changed in source | Commit / PR | Rows amended or added |
-|---|---|---|
-| A sixth TA workspace, `rosa-trusted-actions-prod-us-west-2`, was added (manual apply, prod variable set, Boundary prod west VPC, ECR destination adoption); prod-global lists it as a state consumer; the prod credential role group names it. | #992 | 2 (meta-workspace), 4.3 (workspace names), 5 (apply gate), 11.2 (many rows), 11.3 (new row, summary paragraph), A-TI-22, D-4, D-5, D-19 (new), 13 (OQ-IN-6), Q-TI-3 |
-| Both prod regional workspaces now set `enable_aurora = "true"`, pin a Lambda image digest in the prod account's ECR, and set `db_deletion_protection`, `db_skip_final_snapshot = "false"`, engine version and class, bootstrap count, and the prod apply role ARN. `db_bootstrap_enabled` is `"false"` in all four regional workspaces. `container_image` is still absent from both prod entries. | #912, #992, #985, #1017 | A-TI-3 (amended), A-TI-33 (new), 7 (Aurora row), 11.2, F-TI-12 (amended), F-TI-16 (new), D-1, D-21 (new), D-24 (new), 13 (OQ-IN-4), Q-TI-2, Q-TI-7, Q-TI-8, Q-TI-10 (resolved for declarations), Q-TI-12 (new), Q-TI-15 (new) |
-| The rendered config file moved to a new per-region config bucket (`ACCT-ENV-config-SUFFIX-REGION`, Object Lock off, no versioning); `aws_s3_object.config` became `aws_s3_object.workspace_config`; a `removed` block forgets the earlier object without deleting it; both task roles gained a config-read statement; the task definition depends on the regional policy; a mocked-apply test covers it. | #979, #981 | 2 (new vocabulary row), 3 (`config-init`), 4.1 (`task_app`, locals), 4.2 (ecs.tf, iam.tf, s3.tf rows; tests paragraph), 4.3 (bucket names, config key), 5 (new row), 6.1 steps 3-4, 7 (three rows), A-TI-9 (amended), A-TI-11, A-TI-18, A-TI-19, A-TI-30 (new), 9 (two rows), F-TI-8, F-TI-15 (new), 13 (OQ-IN-2), Q-TI-14 (new) |
-| The application log group's retention became `cloudwatch_log_retention_days` (default 30) and the group gained the `service-name = rosa-infra` tag; prod us-east-1 sets 90; a plan test covers it. | #999 | 4.2 (cloudwatch row, tests paragraph), 7, 9, 11.2 (new row), A-TI-31 (new), F-TI-17 (new), Q-TI-13 (new) |
-| Boundary's `rta_server_url` local became a `{stage, prod}` map; each Boundary regional workspace selects its own environment's TA FQDN; the Python test was rewritten and a Go contract test was added. | #988 | 4.3 (new identifier row), 6.6 step 4, A-TI-27 (amended), A-TI-32 (new), 11.5 (new row), Q-TI-1 (resolved) |
-| The Boundary image pipelines' TA path filter narrowed from all of `internal/` to `internal/(rta|openapi|timefilter)/`; one more `utils/` file is listed; `build/test_rta_build.py` and a GitHub workflow check the filter. | #995, #1029 | A-TI-25 (amended), 11.4 (Boundary row, cross-effects), D-23 (new), Q-TI-11 |
-| Tekton task bundle digests, the stage server image digest, the `rta-builder` Go base digest and the `core-runtime` base digest were updated. | #1033 and Konflux reference updates | 11.2 (`container_image`), D-6; no behaviour change recorded |
-| Renovate caps `golang-jwt/jwt/v4` below 5.0.0 for the TA module. | #1036 | A-TI-34 (new), 11.5 (new row) |
-| A TA Grafana dashboard and its generated ConfigMap were added under the root `dashboards/` tree. | #994 | 9 (new row), 11.5 (new row), D-22 (new) |
-| The bootstrap lock's header comment was condensed (no code change). | #912 | 5 and F-TI-4 (re-cited) |
-| The TA deployment guide was rewritten (two buckets, six-row workspace table, prod cutover steps). | #912, #979, #992 | D-10 (doc side closed), D-11, D-19 (new), Q-TI-4, F-TI-15 |

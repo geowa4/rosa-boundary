@@ -5,7 +5,6 @@ This directory is a **grounding**: a cited, source-derived record of what exists
 | | |
 |---|---|
 | Pinned commit | `ce31f08ab89ec2079949af6c229cd1490859af54` (`main` of `openshift-online/rosa-boundary`, 2026-12-17) |
-| Previous pin | `d0263eb67f107f28016ef665ccc272668146f527` (2026-12-13). Section 15 of each domain file lists what changed between the two; a summary is under "Changes since the previous pin" below |
 | Replaces | The grounding pinned to `509078b` (2026-11-08), recorded in `geowa4/rosa-boundary` issues #1–#17, all closed on 2026-12-13 |
 | Vocabulary | Aligned with [`docs/architecture/domain-taxonomy.md`](../architecture/domain-taxonomy.md); each domain file checks that page's claims against source |
 | Citations | 5,475 `path:Lx-Ly` citations across the eight domain files; all resolve to an existing file and in-range lines (`python3 docs/grounding/check_citations.py`) |
@@ -28,7 +27,7 @@ Nothing here asserts live state. Staging and production values appear only as wh
 
 ## Domain files
 
-Every file has the same fourteen sections in the same order, followed by a fifteenth that records changes since the previous pin: scope; vocabulary; actors and principals; entities and identifiers; states and transitions; data-flow traces; resource lifecycle; junction assertions; artifacts and evidence; failure modes and partial states; configuration conditionals; drift; disposition of previous open questions; open questions.
+Every file has the same fourteen sections in the same order: scope; vocabulary; actors and principals; entities and identifiers; states and transitions; data-flow traces; resource lifecycle; junction assertions; artifacts and evidence; failure modes and partial states; configuration conditionals; drift; disposition of previous open questions; open questions.
 
 | File | Domain | ID prefix | Assertions | Failure modes | Open questions |
 |---|---|---|---|---|---|
@@ -122,24 +121,6 @@ These were checked across files while assembling the grounding.
 - **Trusted Actions hostname.** Each Boundary regional workspace is given its own environment's Trusted Actions hostname, checked by a contract test over the Terraform source (`internal/cmd/hcp_rta_endpoint_contract_test.go`). This settles Q-IN-5 and Q-TI-1, which were open at the previous pin.
 - **Shared ground between the components.** Separate Terraform roots and state, but: VPC and subnet IDs are literals in the Trusted Actions workspaces; the ECR registry replication rule lives in Boundary's account root; Trusted Actions plan and apply role groups are declared in Boundary's `hcp-terraform/aws-creds`. → 07, 08
 
-## Changes since the previous pin
-
-Eighty-three commits lie between `d0263eb` and `ce31f08`. Citations whose cited lines were unchanged were shifted mechanically; the 319 whose cited lines changed were re-read and their rows amended. Section 15 of each domain file maps each source change to the rows it touched. The changes that matter most for an ontology:
-
-| Change | Effect on the grounding | Detail |
-|---|---|---|
-| New `session exec` command | A second kind of shell: one command, no CLI-side creator or open-investigation check, remote exit status not returned, no Boundary record of the command or the person | 01, 04, 05 |
-| Shared Powertools telemetry for all five Python Lambdas | Log lines no longer carry username, `sub`, ABAC value, groups or exception text; the create path's `Token validated` line is now a constant. `ActorUsername` survives only on two events and `ActorUUID` only on one metric document | 02, 03, 05 |
-| Reaper error handling | Both reapers replace any escaping exception with a fixed `RuntimeError`; the invocation still fails but the cause is not propagated | 03 |
-| PagerDuty Lambdas | Intake uses partial batch failures; the creator validates requests by JSON schema | 02 |
-| CLI file handling | Token cache and profile files are opened without following links; `config init --environment` accepts aliases | 01 |
-| Boundary workspaces | Twelve of thirteen now declare auto-apply, including all four regional workspaces. The previous assertion of a human apply gate on regional workspaces (A-IN-22) is marked removed | 07 |
-| Monitoring account | A new credentials root and workspace exist; no reader of metrics or logs is defined by it | 05, 07 |
-| CLI release | A `VERSION` bump on `main` now tags and releases CLI binaries using the repository token only | 07 |
-| Trusted Actions Secret reads | A per-action fixed Secret grant; an empty namespace allowlist no longer permits Secret reads | 06 |
-| Trusted Actions `rta execution tail` | Client-side polling of existing read endpoints; no new route | 06 |
-| Trusted Actions deployment | Six workspaces; all four regional definitions select Aurora and Fargate; configuration moved to its own bucket; production still sets no `container_image` | 06, 08 |
-
 ## Maintainer statements that source has since overtaken
 
 | Statement of 2026-11-09 | Source at the pin | Detail |
@@ -173,5 +154,5 @@ Eighty-six questions are listed in section 14 of the domain files. Two are marke
 
 - Rank evidence as source and tests, then `[maintainer-stated]`, then docs. Do not model an `UNVERIFIED` claim as a fact.
 - Section 2 (vocabulary) and section 4 (entities and identifiers) are the candidate terms and keys. Section 5 gives the state machines. Section 8 is the checklist for constraints, and its enforcement class says how strong each one is. Section 9 lists the observables a verifier can look for.
-- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists. To re-pin: shift citations whose cited lines are unchanged using the diff hunks, re-read those whose cited lines changed, amend the affected rows, add a row to section 15, and update the pin in each header. Two traps met in the last re-pin: a citation to a symlinked path follows the link target's diff, and a file with repeated blocks can align a shifted citation onto the wrong block.
+- Citations are relative to the repository root at the pinned commit. After `main` moves, run `python3 docs/grounding/check_citations.py`. It checks only that each cited file and line span exists. To re-pin: shift citations whose cited lines are unchanged using the diff hunks, re-read those whose cited lines changed, amend the affected rows, and update the pin in each header. Two traps met in the last re-pin: a citation to a symlinked path follows the link target's diff, and a file with repeated blocks can align a shifted citation onto the wrong block.
 - The files overlap on purpose at junctions (for example the handover stop, the escrow upload, the close records). Where two files describe the same junction, the file that owns the topic in its scope section is the reference.
